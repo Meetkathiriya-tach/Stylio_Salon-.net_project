@@ -134,7 +134,15 @@ namespace Stylio_Salon
             if (e.CommandName == "ViewDetails")
             {
                 string salonId = e.CommandArgument.ToString();
-                Response.Redirect("SalonDetails.aspx?id=" + Server.UrlEncode(salonId));
+                string selectedService = Request.QueryString["service"];
+                if (!string.IsNullOrEmpty(selectedService))
+                {
+                    Response.Redirect("BookAppointment.aspx?salonId=" + Server.UrlEncode(salonId) + "&service=" + Server.UrlEncode(selectedService));
+                }
+                else
+                {
+                    Response.Redirect("SalonDetails.aspx?id=" + Server.UrlEncode(salonId));
+                }
             }
         }
     }

@@ -137,7 +137,7 @@
                                         Text='<%# Eval("ServicesText") %>' />
                                 </asp:Panel>
 
-                                <asp:LinkButton ID="lnkSalonListViewDetails" runat="server" Text="View Details"
+                                <asp:LinkButton ID="lnkSalonListViewDetails" runat="server" Text='<%# string.IsNullOrEmpty(Request.QueryString["service"]) ? "View Details" : "Select Salon & Book" %>'
                                     CssClass="btn-view-details-lg" CommandName="ViewDetails"
                                     CommandArgument='<%# Eval("Id") %>' />
 

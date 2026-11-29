@@ -43,6 +43,43 @@ namespace Stylio_Salon
 
                 // Default time slot selection
                 SetSelectedTimeSlot("btnTime1000AM");
+
+                int salonIdForServices = 1;
+                if (Session["BookingSalonId"] != null)
+                    int.TryParse(Session["BookingSalonId"].ToString(), out salonIdForServices);
+                BindBookingServices(salonIdForServices);
+            }
+        }
+
+        private void BindBookingServices(int salonId)
+        {
+            var dbServices = Db.GetServicesBySalon(salonId);
+            var list = new List<BookingServiceItem>();
+            foreach (var s in dbServices)
+            {
+                int priceVal = 149;
+                string cleanPrice = (s.Price ?? "").Replace("₹", "").Replace(",", "").Trim();
+                int.TryParse(cleanPrice, out priceVal);
+                list.Add(new BookingServiceItem { Name = s.Name, Price = priceVal });
+            }
+
+            rptBookingServices.DataSource = list;
+            rptBookingServices.DataBind();
+
+            // Pre-select the service passed in QueryString (if user clicked Book from a specific service)
+            string preSelected = Request.QueryString["service"];
+            if (!string.IsNullOrEmpty(preSelected))
+            {
+                foreach (RepeaterItem item in rptBookingServices.Items)
+                {
+                    var chk = item.FindControl("chkService") as CheckBox;
+                    var hfName = item.FindControl("hfServiceName") as HiddenField;
+                    if (chk != null && hfName != null &&
+                        hfName.Value.IndexOf(preSelected, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        chk.Checked = true;
+                    }
+                }
             }
         }
 
@@ -148,11 +185,20 @@ namespace Stylio_Salon
             var selectedItems = new List<BookingServiceItem>();
             int subtotal = 0;
 
-            if (chkHairCut.Checked)   { selectedItems.Add(new BookingServiceItem { Name = "Hair Cut", Price = 149 }); subtotal += 149; }
-            if (chkBeardTrim.Checked) { selectedItems.Add(new BookingServiceItem { Name = "Beard Trim", Price = 99 }); subtotal += 99; }
-            if (chkHairColor.Checked) { selectedItems.Add(new BookingServiceItem { Name = "Hair Color", Price = 299 }); subtotal += 299; }
-            if (chkFacial.Checked)    { selectedItems.Add(new BookingServiceItem { Name = "Facial", Price = 135 }); subtotal += 135; }
-            if (chkHairSpa.Checked)   { selectedItems.Add(new BookingServiceItem { Name = "Hair Spa", Price = 399 }); subtotal += 399; }
+            foreach (RepeaterItem item in rptBookingServices.Items)
+            {
+                var chk = item.FindControl("chkService") as CheckBox;
+                var hfName = item.FindControl("hfServiceName") as HiddenField;
+                var hfPrice = item.FindControl("hfServicePrice") as HiddenField;
+
+                if (chk != null && chk.Checked && hfName != null && hfPrice != null)
+                {
+                    int priceVal = 0;
+                    int.TryParse(hfPrice.Value, out priceVal);
+                    selectedItems.Add(new BookingServiceItem { Name = hfName.Value, Price = priceVal });
+                    subtotal += priceVal;
+                }
+            }
 
             if (selectedItems.Count == 0)
             {

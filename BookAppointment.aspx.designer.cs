@@ -43,26 +43,7 @@ namespace Stylio_Salon
         protected global::System.Web.UI.WebControls.Label lblChooseServices;
         protected global::System.Web.UI.WebControls.Panel pnlDivider1;
         protected global::System.Web.UI.WebControls.Panel pnlServicesList;
-        protected global::System.Web.UI.WebControls.Panel pnlService1;
-        protected global::System.Web.UI.WebControls.Panel pnlServiceLeft1;
-        protected global::System.Web.UI.WebControls.CheckBox chkHairCut;
-        protected global::System.Web.UI.WebControls.Label lblPriceHairCut;
-        protected global::System.Web.UI.WebControls.Panel pnlService2;
-        protected global::System.Web.UI.WebControls.Panel pnlServiceLeft2;
-        protected global::System.Web.UI.WebControls.CheckBox chkBeardTrim;
-        protected global::System.Web.UI.WebControls.Label lblPriceBeardTrim;
-        protected global::System.Web.UI.WebControls.Panel pnlService3;
-        protected global::System.Web.UI.WebControls.Panel pnlServiceLeft3;
-        protected global::System.Web.UI.WebControls.CheckBox chkHairColor;
-        protected global::System.Web.UI.WebControls.Label lblPriceHairColor;
-        protected global::System.Web.UI.WebControls.Panel pnlService4;
-        protected global::System.Web.UI.WebControls.Panel pnlServiceLeft4;
-        protected global::System.Web.UI.WebControls.CheckBox chkFacial;
-        protected global::System.Web.UI.WebControls.Label lblPriceFacial;
-        protected global::System.Web.UI.WebControls.Panel pnlService5;
-        protected global::System.Web.UI.WebControls.Panel pnlServiceLeft5;
-        protected global::System.Web.UI.WebControls.CheckBox chkHairSpa;
-        protected global::System.Web.UI.WebControls.Label lblPriceHairSpa;
+        protected global::System.Web.UI.WebControls.Repeater rptBookingServices;
 
         protected global::System.Web.UI.WebControls.Panel pnlCardDate;
         protected global::System.Web.UI.WebControls.Label lblSelectDate;

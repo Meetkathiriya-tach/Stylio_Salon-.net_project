@@ -69,42 +69,18 @@
                     <asp:Panel ID="pnlDivider1" runat="server" CssClass="card-divider" />
 
                     <asp:Panel ID="pnlServicesList" runat="server" CssClass="services-list">
-
-                        <asp:Panel ID="pnlService1" runat="server" CssClass="service-item-row">
-                            <asp:Panel ID="pnlServiceLeft1" runat="server" CssClass="service-item-left">
-                                <asp:CheckBox ID="chkHairCut" runat="server" Text="Hair Cut" Checked="true" CssClass="service-checkbox" />
-                            </asp:Panel>
-                            <asp:Label ID="lblPriceHairCut" runat="server" Text="&#8377;149" CssClass="service-price" />
-                        </asp:Panel>
-
-                        <asp:Panel ID="pnlService2" runat="server" CssClass="service-item-row">
-                            <asp:Panel ID="pnlServiceLeft2" runat="server" CssClass="service-item-left">
-                                <asp:CheckBox ID="chkBeardTrim" runat="server" Text="Beard Trim" Checked="true" CssClass="service-checkbox" />
-                            </asp:Panel>
-                            <asp:Label ID="lblPriceBeardTrim" runat="server" Text="&#8377;99" CssClass="service-price" />
-                        </asp:Panel>
-
-                        <asp:Panel ID="pnlService3" runat="server" CssClass="service-item-row">
-                            <asp:Panel ID="pnlServiceLeft3" runat="server" CssClass="service-item-left">
-                                <asp:CheckBox ID="chkHairColor" runat="server" Text="Hair Color" CssClass="service-checkbox" />
-                            </asp:Panel>
-                            <asp:Label ID="lblPriceHairColor" runat="server" Text="&#8377;299" CssClass="service-price" />
-                        </asp:Panel>
-
-                        <asp:Panel ID="pnlService4" runat="server" CssClass="service-item-row">
-                            <asp:Panel ID="pnlServiceLeft4" runat="server" CssClass="service-item-left">
-                                <asp:CheckBox ID="chkFacial" runat="server" Text="Facial" CssClass="service-checkbox" />
-                            </asp:Panel>
-                            <asp:Label ID="lblPriceFacial" runat="server" Text="&#8377;135" CssClass="service-price" />
-                        </asp:Panel>
-
-                        <asp:Panel ID="pnlService5" runat="server" CssClass="service-item-row">
-                            <asp:Panel ID="pnlServiceLeft5" runat="server" CssClass="service-item-left">
-                                <asp:CheckBox ID="chkHairSpa" runat="server" Text="Hair Spa" CssClass="service-checkbox" />
-                            </asp:Panel>
-                            <asp:Label ID="lblPriceHairSpa" runat="server" Text="&#8377;399" CssClass="service-price" />
-                        </asp:Panel>
-
+                        <asp:Repeater ID="rptBookingServices" runat="server">
+                            <ItemTemplate>
+                                <asp:Panel ID="pnlServiceItem" runat="server" CssClass="service-item-row">
+                                    <asp:Panel ID="pnlServiceLeft" runat="server" CssClass="service-item-left">
+                                        <asp:CheckBox ID="chkService" runat="server" Text='<%# Eval("Name") %>' CssClass="service-checkbox" />
+                                        <asp:HiddenField ID="hfServiceName" runat="server" Value='<%# Eval("Name") %>' />
+                                        <asp:HiddenField ID="hfServicePrice" runat="server" Value='<%# Eval("Price") %>' />
+                                    </asp:Panel>
+                                    <asp:Label ID="lblServicePrice" runat="server" Text='<%# Eval("PriceDisplay") %>' CssClass="service-price" />
+                                </asp:Panel>
+                            </ItemTemplate>
+                        </asp:Repeater>
                     </asp:Panel>
                 </asp:Panel>
 

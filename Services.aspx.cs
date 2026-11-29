@@ -43,9 +43,13 @@ namespace Stylio_Salon
         {
             var dbServices = Db.GetServicesList();
             var catalog = new List<ServiceCatalogItem>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var svc in dbServices)
             {
                 if (!string.Equals(svc.Status, "Active", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                if (!seen.Add(svc.ServiceName))
                     continue;
 
                 catalog.Add(new ServiceCatalogItem
@@ -75,7 +79,8 @@ namespace Stylio_Salon
             if (e.CommandName == "BookService")
             {
                 string serviceName = e.CommandArgument.ToString();
-                Response.Redirect("BookAppointment.aspx?service=" + Server.UrlEncode(serviceName));
+                Session["PreSelectedService"] = serviceName;
+                Response.Redirect("Salon.aspx?service=" + Server.UrlEncode(serviceName));
             }
         }
 

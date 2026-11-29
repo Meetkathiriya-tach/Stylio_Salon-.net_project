@@ -66,8 +66,13 @@ namespace Stylio_Salon
             rptBookingServices.DataSource = list;
             rptBookingServices.DataBind();
 
-            // Pre-select the service passed in QueryString (if user clicked Book from a specific service)
+            // Pre-select the service passed in QueryString or Session (if user chose one on Services page)
             string preSelected = Request.QueryString["service"];
+            if (string.IsNullOrEmpty(preSelected) && Session["PreSelectedService"] != null)
+            {
+                preSelected = Session["PreSelectedService"].ToString();
+                Session.Remove("PreSelectedService");
+            }
             if (!string.IsNullOrEmpty(preSelected))
             {
                 foreach (RepeaterItem item in rptBookingServices.Items)

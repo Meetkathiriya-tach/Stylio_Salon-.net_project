@@ -1112,7 +1112,7 @@ END
         {
             var list = new List<SalonServiceItem>();
             DataTable dt = new DataTable();
-            string query = "SELECT ServiceName, Duration, Price FROM Services WHERE (SalonId = @sid OR SalonId IS NULL) AND Status = 'Active' ORDER BY CASE WHEN SalonId = @sid THEN 0 ELSE 1 END, ServiceId";
+            string query = "SELECT ServiceName, Duration, Price FROM Services WHERE Status = 'Active' ORDER BY CASE WHEN SalonId = @sid THEN 0 ELSE 1 END, ServiceId";
             using (SqlConnection con = new SqlConnection(connectionString))
             using (SqlCommand cmd = new SqlCommand(query, con))
             {

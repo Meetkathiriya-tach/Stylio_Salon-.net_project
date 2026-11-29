@@ -86,13 +86,13 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[Salon] WHERE [SalonId] = 3)
     VALUES (3, 'Amit Verma', '+91 98765 43212', 'hairstudio@gmail.com', 'Modern styling and trend haircuts.', 'Surat, Gujarat', '09:30 AM - 09:00 PM', 'salon_hairstudio.png', 'The Hair Studio');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Salon] WHERE [SalonId] = 4)
     INSERT INTO [dbo].[Salon] ([SalonId], [OwnerName], [PhoneNumber], [Email], [SalonDescription], [Address], [OpeningHour], [SalonImage], [SalonName])
-    VALUES (4, 'Karan Joshi', '+91 98765 43213', 'royalcrown@gmail.com', 'Royal grooming, hair spa and beard styling.', 'Kalawad Road, Rajkot', '09:00 AM - 09:00 PM', 'salon_stylio.png', 'Royal Crown Salon');
+    VALUES (4, 'Karan Joshi', '+91 98765 43213', 'royalcrown@gmail.com', 'Royal grooming, hair spa and beard styling.', 'Kalawad Road, Rajkot', '09:00 AM - 09:00 PM', 'salon_stylio_v2.png', 'Royal Crown Salon');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Salon] WHERE [SalonId] = 5)
     INSERT INTO [dbo].[Salon] ([SalonId], [OwnerName], [PhoneNumber], [Email], [SalonDescription], [Address], [OpeningHour], [SalonImage], [SalonName])
-    VALUES (5, 'Neha Desai', '+91 98765 43214', 'urbanlooks@gmail.com', 'Unisex hair coloring, facials and styling.', 'Navrangpura, Ahmedabad', '10:00 AM - 08:30 PM', 'salon_maemane.png', 'Urban Looks Studio');
+    VALUES (5, 'Neha Desai', '+91 98765 43214', 'urbanlooks@gmail.com', 'Unisex hair coloring, facials and styling.', 'Navrangpura, Ahmedabad', '10:00 AM - 08:30 PM', 'salon_maemane_v2.png', 'Urban Looks Studio');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Salon] WHERE [SalonId] = 6)
     INSERT INTO [dbo].[Salon] ([SalonId], [OwnerName], [PhoneNumber], [Email], [SalonDescription], [Address], [OpeningHour], [SalonImage], [SalonName])
-    VALUES (6, 'Sahil Parmar', '+91 98765 43215', 'velvettouch@gmail.com', 'Luxury haircuts, D-Tan and facial care.', 'Adajan, Surat', '09:30 AM - 09:00 PM', 'salon_hairstudio.png', 'Velvet Touch Salon');
+    VALUES (6, 'Sahil Parmar', '+91 98765 43215', 'velvettouch@gmail.com', 'Luxury haircuts, D-Tan and facial care.', 'Adajan, Surat', '09:30 AM - 09:00 PM', 'SalonScreen/salon3.png', 'Velvet Touch Salon');
 SET IDENTITY_INSERT [dbo].[Salon] OFF;
 GO
 

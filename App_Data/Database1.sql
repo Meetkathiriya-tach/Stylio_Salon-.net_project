@@ -57,9 +57,9 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'admin@stylio.com')
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'viraj@gmail.com')
     INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (1, 'Viraj Vaja', 'viraj@gmail.com', '9876543210', '123456');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'virajvaja82@gmail.com')
-    INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (4, 'Viraj Vaja', 'virajvaja82@gmail.com', '9876543210', '123456');
+    INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (4, 'Aarav Mehta', 'virajvaja82@gmail.com', '9876543210', '123456');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'virajvaja2@gmail.com')
-    INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (7, 'Viraj Vaja', 'virajvaja2@gmail.com', '9724020200', 'viraj12');
+    INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (7, 'Karan Joshi', 'virajvaja2@gmail.com', '9724020200', 'viraj12');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'khush@gmail.com')
     INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (8, 'Khush Patel', 'khush@gmail.com', '9825011111', '123456');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'meet@gmail.com')

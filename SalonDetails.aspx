@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Stylio - Salon Details</title>
     <link rel="stylesheet" type="text/css" href="Styles/Site.css" />
-    <link rel="stylesheet" type="text/css" href="Styles/SalonDetails.css?v=5" />
+    <link rel="stylesheet" type="text/css" href="Styles/SalonDetails.css?v=6" />
 </head>
 <body>
     <form id="frmMain" runat="server">
@@ -37,6 +37,8 @@
 
         <!-- ===================== HERO IMAGE ===================== -->
         <asp:Panel ID="pnlHeroWrapper" runat="server" CssClass="salon-details-hero-wrapper">
+            <asp:Image ID="imgSalonHeroBg" runat="server" CssClass="salon-details-hero-bg"
+                AlternateText="" />
             <asp:Image ID="imgSalonHero" runat="server" CssClass="salon-details-hero-image"
                 AlternateText="Salon Interior" />
         </asp:Panel>

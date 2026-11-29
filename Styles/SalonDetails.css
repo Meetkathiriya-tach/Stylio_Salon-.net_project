@@ -8,23 +8,35 @@
 
 /* ---------- Hero image ---------- */
 .salon-details-hero-wrapper {
+    position: relative;
     width: 100%;
-    padding: 24px 60px;
-    box-sizing: border-box;
+    height: 520px;
+    overflow: hidden;
     display: flex;
+    align-items: center;
     justify-content: center;
-    background-color: #FAF3E8;
+    background-color: #16100B;
     line-height: 0;
 }
 
-.salon-details-hero-image {
-    width: 720px;
-    max-width: 100%;
-    height: 480px;
+.salon-details-hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    object-position: center 20%;
-    border-radius: 16px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.10);
+    filter: blur(22px) brightness(0.45);
+    transform: scale(1.1);
+    z-index: 0;
+}
+
+.salon-details-hero-image {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     display: block;
 }
 

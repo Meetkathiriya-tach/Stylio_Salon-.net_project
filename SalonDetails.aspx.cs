@@ -42,6 +42,7 @@ namespace Stylio_Salon
                 string openingHour = salon["OpeningHour"].ToString();
 
                 imgSalonHero.ImageUrl = Db.ResolveSalonImage(salon["SalonImage"]);
+                imgSalonHeroBg.ImageUrl = imgSalonHero.ImageUrl;
 
                 lblSalonName.Text = salonName;
                 lblSalonRating.Text = "4.8";
@@ -72,6 +73,7 @@ namespace Stylio_Salon
                     DataRow r = dt.Rows[0];
                     _salonId = Convert.ToInt32(r["SalonId"]);
                     imgSalonHero.ImageUrl = Db.ResolveSalonImage(r["SalonImage"]);
+                    imgSalonHeroBg.ImageUrl = imgSalonHero.ImageUrl;
                     lblSalonName.Text = r["SalonName"].ToString();
                     lblSalonRating.Text = "4.8";
                     lblSalonLocation.Text = r["Address"].ToString();

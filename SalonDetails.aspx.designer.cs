@@ -114,6 +114,15 @@ namespace Stylio_Salon
         protected global::System.Web.UI.WebControls.Panel pnlHeroWrapper;
 
         /// <summary>
+        /// imgSalonHeroBg control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Image imgSalonHeroBg;
+
+        /// <summary>
         /// imgSalonHero control.
         /// </summary>
         /// <remarks>

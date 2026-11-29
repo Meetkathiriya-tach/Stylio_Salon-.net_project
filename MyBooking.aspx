@@ -1,8 +1,9 @@
-﻿<%@ Page Title="Stylio | My Booking" Language="C#" AutoEventWireup="true" CodeBehind="MyBooking.aspx.cs" Inherits="Stylio_Salon.MyBooking" %>
+﻿<%@ Page Title="Stylio | My Booking" Language="C#" AutoEventWireup="true" CodeBehind="MyBooking.aspx.cs" Inherits="Stylio_Salon.MyBooking" ResponseEncoding="utf-8" %>
 
 <!DOCTYPE html>
 <html>
 <head runat="server">
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Stylio - My Booking</title>
     <link rel="stylesheet" type="text/css" href="Styles/Site.css" />
@@ -68,7 +69,7 @@
 
                                 <asp:Label ID="lblUpSalon" runat="server" CssClass="mybooking-detail-line" Text='<%# Eval("SalonName") %>' />
                                 <asp:Label ID="lblUpDateTime" runat="server" CssClass="mybooking-datetime-line" Text='<%# FormatDateTime(Eval("BookingDate"), Eval("BookingTime")) %>' />
-                                <asp:Label ID="lblUpTotal" runat="server" CssClass="mybooking-detail-line" Style="color:#5B2C6F; font-weight:700; margin-top:4px;" Text='<%# "Total Paid: â‚¹" + Eval("TotalAmount") %>' />
+                                <asp:Label ID="lblUpTotal" runat="server" CssClass="mybooking-detail-line" Style="color:#5B2C6F; font-weight:700; margin-top:4px;" Text='<%# "Total Paid: &#8377;" + string.Format("{0:0.00}", Eval("TotalAmount")) %>' />
 
                                 <asp:Panel ID="pnlUpAction" runat="server" CssClass="mybooking-action-row">
                                     <asp:LinkButton ID="btnCancel" runat="server" Text="Cancel Booking"
@@ -102,7 +103,7 @@
 
                                 <asp:Label ID="lblPastSalon" runat="server" CssClass="mybooking-detail-line" Text='<%# Eval("SalonName") %>' />
                                 <asp:Label ID="lblPastDateTime" runat="server" CssClass="mybooking-datetime-line" Text='<%# FormatDateTime(Eval("BookingDate"), Eval("BookingTime")) %>' />
-                                <asp:Label ID="lblPastTotal" runat="server" CssClass="mybooking-detail-line" Style="color:#5B2C6F; font-weight:700; margin-top:4px;" Text='<%# "Total Paid: â‚¹" + Eval("TotalAmount") %>' />
+                                <asp:Label ID="lblPastTotal" runat="server" CssClass="mybooking-detail-line" Style="color:#5B2C6F; font-weight:700; margin-top:4px;" Text='<%# "Total Paid: &#8377;" + string.Format("{0:0.00}", Eval("TotalAmount")) %>' />
                             </asp:Panel>
                         </asp:Panel>
                     </ItemTemplate>

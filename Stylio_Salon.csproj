@@ -81,6 +81,7 @@
     <Content Include="Admin\AdminServices.aspx" />
     <Content Include="Admin\AdminSettings.aspx" />
     <Content Include="BookAppointment.aspx" />
+    <Content Include="Database1.txt" />
     <Content Include="Default.aspx" />
     <Content Include="ForgotPassword.aspx" />
     <Content Include="guest.aspx" />
@@ -432,8 +433,6 @@
           <CustomServerUrl>
           </CustomServerUrl>
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
-          <StartPageUrl>Default.aspx</StartPageUrl>
-          <StartAction>SpecificPage</StartAction>
         </WebProjectProperties>
       </FlavorProperties>
     </VisualStudio>

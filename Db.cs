@@ -35,6 +35,16 @@ namespace Stylio_Salon
                     return _connectionString;
                 }
 
+                // 1b. If Database1.mdf is already attached in MSSQLLocalDB under another logical name (e.g. from VS Server Explorer),
+                // connect directly by Initial Catalog instead of AttachDbFilename to avoid auto-named attach collisions.
+                string attachedConn = ResolveAttachedLocalDbConnection();
+                if (!string.IsNullOrEmpty(attachedConn) && TestConnection(attachedConn))
+                {
+                    _connectionString = attachedConn;
+                    EnsureDatabaseSchema();
+                    return _connectionString;
+                }
+
                 // 2. Try connection string from Web.config if present
                 if (ConfigurationManager.ConnectionStrings["StylioConnectionString"] != null)
                 {
@@ -240,6 +250,44 @@ END
             {
                 return false;
             }
+        }
+
+        private static string ResolveAttachedLocalDbConnection()
+        {
+            try
+            {
+                string dataDir = AppDomain.CurrentDomain.GetData("DataDirectory") as string;
+                if (string.IsNullOrEmpty(dataDir)) return null;
+
+                string mdfPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(dataDir, "Database1.mdf"));
+                using (SqlConnection masterCon = new SqlConnection(@"Data Source=(LocalDB)\MSSQLLocalDB;Initial Catalog=master;Integrated Security=True;Connect Timeout=15"))
+                {
+                    masterCon.Open();
+                    using (SqlCommand cmd = new SqlCommand(
+                        "SELECT TOP 1 DB_NAME(database_id) FROM sys.master_files WHERE LOWER(physical_name) = LOWER(@path)", masterCon))
+                    {
+                        cmd.Parameters.AddWithValue("@path", mdfPath);
+                        object dbNameObj = cmd.ExecuteScalar();
+                        if (dbNameObj != null && dbNameObj != DBNull.Value)
+                        {
+                            string dbName = dbNameObj.ToString();
+                            var builder = new SqlConnectionStringBuilder
+                            {
+                                DataSource = @"(LocalDB)\MSSQLLocalDB",
+                                InitialCatalog = dbName,
+                                IntegratedSecurity = true,
+                                ConnectTimeout = 30
+                            };
+                            return builder.ConnectionString;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Ignore and allow remaining fallbacks
+            }
+            return null;
         }
 
         // ======================== USERS ========================

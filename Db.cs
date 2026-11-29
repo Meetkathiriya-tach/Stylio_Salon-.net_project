@@ -1112,7 +1112,7 @@ END
         {
             var list = new List<SalonServiceItem>();
             DataTable dt = new DataTable();
-            string query = "SELECT ServiceName, Duration, Price FROM Services WHERE (SalonId = @sid OR SalonId IS NULL) AND Status = 'Active' ORDER BY CASE WHEN SalonId = @sid THEN 0 ELSE 1 END, ServiceId";
+            string query = "SELECT ServiceName, Duration, Price FROM Services WHERE Status = 'Active' ORDER BY CASE WHEN SalonId = @sid THEN 0 ELSE 1 END, ServiceId";
             using (SqlConnection con = new SqlConnection(connectionString))
             using (SqlCommand cmd = new SqlCommand(query, con))
             {
@@ -1120,14 +1120,19 @@ END
                 con.Open();
                 new SqlDataAdapter(cmd).Fill(dt);
             }
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (DataRow row in dt.Rows)
             {
-                list.Add(new SalonServiceItem
+                string sName = row["ServiceName"].ToString();
+                if (seen.Add(sName))
                 {
-                    Name = row["ServiceName"].ToString(),
-                    Duration = row["Duration"] != DBNull.Value ? row["Duration"].ToString() : "30 Min",
-                    Price = "\u20B9" + Convert.ToDecimal(row["Price"]).ToString("0")
-                });
+                    list.Add(new SalonServiceItem
+                    {
+                        Name = sName,
+                        Duration = row["Duration"] != DBNull.Value ? row["Duration"].ToString() : "30 Min",
+                        Price = "\u20B9" + Convert.ToDecimal(row["Price"]).ToString("0")
+                    });
+                }
             }
             return list;
         }

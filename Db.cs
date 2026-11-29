@@ -1083,14 +1083,12 @@ END
         {
             var list = new List<ServiceRecord>();
             DataTable dt = GetAllServices();
-            string[] avatarCycle = new string[] {
-                "~/Images/admin_icons/avatar_coral.svg",
-                "~/Images/admin_icons/avatar_teal.svg"
-            };
-            int idx = 0;
             foreach (DataRow row in dt.Rows)
             {
                 string status = row["Status"] != DBNull.Value ? row["Status"].ToString() : "Active";
+                string iconUrl = row["IconUrl"] != DBNull.Value && !string.IsNullOrWhiteSpace(row["IconUrl"].ToString())
+                    ? row["IconUrl"].ToString()
+                    : "~/Images/DefaultScreen/icon-haircut.png";
                 list.Add(new ServiceRecord
                 {
                     ServiceId = Convert.ToInt32(row["ServiceId"]),
@@ -1101,12 +1099,11 @@ END
                     Price = Convert.ToDecimal(row["Price"]),
                     Duration = row["Duration"] != DBNull.Value ? row["Duration"].ToString() : "30 Min",
                     Description = row["Description"] != DBNull.Value ? row["Description"].ToString() : "",
-                    IconUrl = row["IconUrl"] != DBNull.Value ? row["IconUrl"].ToString() : "~/Images/DefaultScreen/icon-haircut.png",
-                    AvatarUrl = avatarCycle[idx % avatarCycle.Length],
+                    IconUrl = iconUrl,
+                    AvatarUrl = iconUrl,
                     Status = status,
                     StatusCssClass = string.Equals(status, "Active", StringComparison.OrdinalIgnoreCase) ? "admin-user-badge-active" : "admin-status-inactive"
                 });
-                idx++;
             }
             return list;
         }

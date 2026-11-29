@@ -1,4 +1,4 @@
-namespace Stylio_Salon
+﻿namespace Stylio_Salon
 {
     public partial class SearchResults
     {
@@ -42,8 +42,6 @@ namespace Stylio_Salon
         protected global::System.Web.UI.WebControls.LinkButton lnkFooterLogin;
         protected global::System.Web.UI.WebControls.LinkButton lnkFooterRegister;
         protected global::System.Web.UI.WebControls.LinkButton lnkFooterReviews;
-        protected global::System.Web.UI.WebControls.Panel pnlFooterSupport;
-        protected global::System.Web.UI.WebControls.Label lblSupportTitle;
         protected global::System.Web.UI.WebControls.Panel pnlFooterBottom;
         protected global::System.Web.UI.WebControls.Label lblCopyright;
     }

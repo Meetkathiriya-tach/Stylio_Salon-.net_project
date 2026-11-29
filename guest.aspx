@@ -242,12 +242,6 @@
                         <asp:LinkButton ID="lnkFooterContact" runat="server" Text="Contact" CssClass="footer-link" OnClick="lnkAboutUs_Click" />
                     </asp:Panel>
 
-                    <asp:Panel ID="pnlFooterSupport" runat="server">
-                        <asp:Label ID="lblSupportTitle" runat="server" CssClass="footer-col-title" Text="Support" />
-                        <asp:LinkButton ID="lnkFooterHelpCenter" runat="server" Text="Help center" CssClass="footer-link" OnClick="btnLogin_Click" />
-                        <asp:LinkButton ID="lnkFooterPrivacy" runat="server" Text="Privacy Policy" CssClass="footer-link" OnClick="btnLogin_Click" />
-                        <asp:LinkButton ID="lnkFooterCancellation" runat="server" Text="Cancellation Policy" CssClass="footer-link" OnClick="btnLogin_Click" />
-                    </asp:Panel>
 
 
                 </asp:Panel>

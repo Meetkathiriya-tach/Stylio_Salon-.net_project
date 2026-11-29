@@ -70,8 +70,6 @@ namespace Stylio_Salon
         protected global::System.Web.UI.WebControls.LinkButton lnkFooterMyBooking;
         protected global::System.Web.UI.WebControls.LinkButton lnkFooterReviews;
         protected global::System.Web.UI.WebControls.LinkButton lnkFooterContact;
-        protected global::System.Web.UI.WebControls.Panel pnlFooterSupport;
-        protected global::System.Web.UI.WebControls.Label lblSupportTitle;
         protected global::System.Web.UI.WebControls.LinkButton lnkFooterHelp;
         protected global::System.Web.UI.WebControls.LinkButton lnkFooterPrivacy;
         protected global::System.Web.UI.WebControls.LinkButton lnkFooterCancellation;

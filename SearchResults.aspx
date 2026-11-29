@@ -1,4 +1,4 @@
-<%@ Page Title="Stylio | Search Results" Language="C#" AutoEventWireup="true" CodeBehind="SearchResults.aspx.cs" Inherits="Stylio_Salon.SearchResults" %>
+﻿<%@ Page Title="Stylio | Search Results" Language="C#" AutoEventWireup="true" CodeBehind="SearchResults.aspx.cs" Inherits="Stylio_Salon.SearchResults" %>
 
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -156,10 +156,6 @@
                     <asp:LinkButton ID="lnkFooterReviews" runat="server" Text="Reviews" CssClass="footer-link" OnClick="lnkReviews_Click" />
                 </asp:Panel>
 
-                <asp:Panel ID="pnlFooterSupport" runat="server">
-                    <asp:Label ID="lblSupportTitle" runat="server" CssClass="footer-col-title" Text="Support" />
-                    <asp:Label runat="server" CssClass="footer-tagline" Text="Contact: support@styliosalon.com" />
-                </asp:Panel>
             </asp:Panel>
 
             <asp:Panel ID="pnlFooterBottom" runat="server" CssClass="footer-bottom">

@@ -51,24 +51,66 @@ namespace Stylio_Salon
                 ).ToList();
             }
 
-            if (reviews.Count == 0)
+            int pageSize = 3;
+            int totalCount = reviews.Count;
+            int totalPages = Math.Max(1, (int)Math.Ceiling((double)totalCount / pageSize));
+            int currentPage = ViewState["CurrentPage"] != null ? (int)ViewState["CurrentPage"] : 1;
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            ViewState["CurrentPage"] = currentPage;
+
+            var paged = reviews.Skip((currentPage - 1) * pageSize).Take(pageSize).ToList();
+
+            if (paged.Count == 0)
             {
                 rptReviews.Visible = false;
                 pnlNoReviews.Visible = true;
+                lblPaginationInfo.Text = "Showing 0 of 0 reviews";
             }
             else
             {
                 rptReviews.Visible = true;
                 pnlNoReviews.Visible = false;
-                rptReviews.DataSource = reviews;
+                rptReviews.DataSource = paged;
                 rptReviews.DataBind();
+                int startNum = (currentPage - 1) * pageSize + 1;
+                lblPaginationInfo.Text = string.Format("Showing {0} to {1} of {2} reviews", startNum, startNum + paged.Count - 1, totalCount);
             }
 
-            lblPaginationInfo.Text = string.Format("Showing 1 to {0} of {1} reviews", reviews.Count, Db.GetTotalReviews());
+            btnPage1.CssClass = "admin-page-btn" + (currentPage == 1 ? " admin-page-btn-active" : "");
+            btnPage2.Visible = totalPages >= 2;
+            btnPage2.CssClass = "admin-page-btn" + (currentPage == 2 ? " admin-page-btn-active" : "");
+        }
+
+        protected void btnPage1_Click(object sender, EventArgs e)
+        {
+            ViewState["CurrentPage"] = 1;
+            BindReviews();
+        }
+
+        protected void btnPage2_Click(object sender, EventArgs e)
+        {
+            ViewState["CurrentPage"] = 2;
+            BindReviews();
+        }
+
+        protected void btnPrevPage_Click(object sender, EventArgs e)
+        {
+            int currentPage = ViewState["CurrentPage"] != null ? (int)ViewState["CurrentPage"] : 1;
+            if (currentPage > 1) ViewState["CurrentPage"] = currentPage - 1;
+            BindReviews();
+        }
+
+        protected void btnNextPage_Click(object sender, EventArgs e)
+        {
+            int currentPage = ViewState["CurrentPage"] != null ? (int)ViewState["CurrentPage"] : 1;
+            ViewState["CurrentPage"] = currentPage + 1;
+            BindReviews();
         }
 
         protected void txtSearchReviews_TextChanged(object sender, EventArgs e)
         {
+            ViewState["CurrentPage"] = 1;
             BindReviews();
         }
 

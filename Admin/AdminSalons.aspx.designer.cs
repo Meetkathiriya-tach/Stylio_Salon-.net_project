@@ -1,4 +1,4 @@
-namespace Stylio_Salon
+﻿namespace Stylio_Salon
 {
     public partial class AdminSalons
     {
@@ -67,8 +67,6 @@ namespace Stylio_Salon
         protected global::System.Web.UI.WebControls.LinkButton btnPrevPage;
         protected global::System.Web.UI.WebControls.LinkButton btnPage1;
         protected global::System.Web.UI.WebControls.LinkButton btnPage2;
-        protected global::System.Web.UI.WebControls.Label lblEllipsis;
-        protected global::System.Web.UI.WebControls.LinkButton btnPage120;
         protected global::System.Web.UI.WebControls.LinkButton btnNextPage;
         protected global::System.Web.UI.WebControls.Panel pnlSalonDetailsModal;
         protected global::System.Web.UI.WebControls.Panel pnlModalCard;

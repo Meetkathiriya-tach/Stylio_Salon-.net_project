@@ -60,6 +60,16 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'virajvaja82@gmail.co
     INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (4, 'Viraj Vaja', 'virajvaja82@gmail.com', '9876543210', '123456');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'virajvaja2@gmail.com')
     INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (7, 'Viraj Vaja', 'virajvaja2@gmail.com', '9724020200', 'viraj12');
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'khush@gmail.com')
+    INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (8, 'Khush Patel', 'khush@gmail.com', '9825011111', '123456');
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'meet@gmail.com')
+    INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (9, 'Meet Patel', 'meet@gmail.com', '9825022222', '123456');
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'rohan@gmail.com')
+    INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (10, 'Rohan Mehta', 'rohan@gmail.com', '9825033333', '123456');
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'aman@gmail.com')
+    INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (11, 'Aman Shah', 'aman@gmail.com', '9825044444', '123456');
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'dev@gmail.com')
+    INSERT INTO [dbo].[Users] ([UserId], [Name], [Email], [MobileNumber], [Password]) VALUES (12, 'Dev Patel', 'dev@gmail.com', '9825055555', '123456');
 SET IDENTITY_INSERT [dbo].[Users] OFF;
 GO
 
@@ -74,6 +84,15 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[Salon] WHERE [SalonId] = 2)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Salon] WHERE [SalonId] = 3)
     INSERT INTO [dbo].[Salon] ([SalonId], [OwnerName], [PhoneNumber], [Email], [SalonDescription], [Address], [OpeningHour], [SalonImage], [SalonName])
     VALUES (3, 'Amit Verma', '+91 98765 43212', 'hairstudio@gmail.com', 'Modern styling and trend haircuts.', 'Surat, Gujarat', '09:30 AM - 09:00 PM', 'salon_hairstudio.png', 'The Hair Studio');
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Salon] WHERE [SalonId] = 4)
+    INSERT INTO [dbo].[Salon] ([SalonId], [OwnerName], [PhoneNumber], [Email], [SalonDescription], [Address], [OpeningHour], [SalonImage], [SalonName])
+    VALUES (4, 'Karan Joshi', '+91 98765 43213', 'royalcrown@gmail.com', 'Royal grooming, hair spa and beard styling.', 'Kalawad Road, Rajkot', '09:00 AM - 09:00 PM', 'salon_stylio.png', 'Royal Crown Salon');
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Salon] WHERE [SalonId] = 5)
+    INSERT INTO [dbo].[Salon] ([SalonId], [OwnerName], [PhoneNumber], [Email], [SalonDescription], [Address], [OpeningHour], [SalonImage], [SalonName])
+    VALUES (5, 'Neha Desai', '+91 98765 43214', 'urbanlooks@gmail.com', 'Unisex hair coloring, facials and styling.', 'Navrangpura, Ahmedabad', '10:00 AM - 08:30 PM', 'salon_maemane.png', 'Urban Looks Studio');
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Salon] WHERE [SalonId] = 6)
+    INSERT INTO [dbo].[Salon] ([SalonId], [OwnerName], [PhoneNumber], [Email], [SalonDescription], [Address], [OpeningHour], [SalonImage], [SalonName])
+    VALUES (6, 'Sahil Parmar', '+91 98765 43215', 'velvettouch@gmail.com', 'Luxury haircuts, D-Tan and facial care.', 'Adajan, Surat', '09:30 AM - 09:00 PM', 'salon_hairstudio.png', 'Velvet Touch Salon');
 SET IDENTITY_INSERT [dbo].[Salon] OFF;
 GO
 
@@ -185,10 +204,10 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[Payments])
 BEGIN
     INSERT INTO [dbo].[Payments] ([TransactionId], [BookingId], [UserId], [CustomerName], [CustomerEmail], [SalonName], [ServiceName], [Amount], [PaymentMethod], [PaymentDate], [Status])
     VALUES
-        ('#TXN-20260808-01', 1, 1, 'Khush Patel', 'khush@gmail.com', 'The Hair Studio', 'Hair Cut', 149.00, 'UPI', DATEADD(day, -5, GETDATE()), 'Completed'),
-        ('#TXN-20260809-02', 2, 4, 'Viraj Vaja', 'virajvaja82@gmail.com', 'Stylio Men''s Salon', 'Hair Color', 500.00, 'Credit Card', DATEADD(day, -4, GETDATE()), 'Completed'),
-        ('#TXN-20260809-03', 3, 7, 'Meet Patel', 'meet@gmail.com', 'Stylio Men''s Salon', 'Facial', 600.00, 'Net Banking', DATEADD(day, -3, GETDATE()), 'Completed'),
-        ('#TXN-20260807-04', 4, 1, 'Rohan Mehta', 'rohan@gmail.com', 'The Mae Mane Salon', 'Hair Spa', 299.00, 'UPI', DATEADD(day, -2, GETDATE()), 'Completed'),
+        ('#TXN-20260808-01', 1, 1, 'Khush Patel', 'khush@gmail.com', 'The Hair Studio', 'Hair Cut', 149.00, 'Cash', DATEADD(day, -5, GETDATE()), 'Completed'),
+        ('#TXN-20260809-02', 2, 4, 'Viraj Vaja', 'virajvaja82@gmail.com', 'Stylio Men''s Salon', 'Hair Color', 500.00, 'Cash', DATEADD(day, -4, GETDATE()), 'Completed'),
+        ('#TXN-20260809-03', 3, 7, 'Meet Patel', 'meet@gmail.com', 'Stylio Men''s Salon', 'Facial', 600.00, 'Cash', DATEADD(day, -3, GETDATE()), 'Completed'),
+        ('#TXN-20260807-04', 4, 1, 'Rohan Mehta', 'rohan@gmail.com', 'The Mae Mane Salon', 'Hair Spa', 299.00, 'Cash', DATEADD(day, -2, GETDATE()), 'Completed'),
         ('#TXN-20260812-05', 1, 4, 'Aman Shah', 'aman@gmail.com', 'The Hair Studio', 'Beard Trim', 99.00, 'Cash', DATEADD(day, -1, GETDATE()), 'Completed');
 END
 GO

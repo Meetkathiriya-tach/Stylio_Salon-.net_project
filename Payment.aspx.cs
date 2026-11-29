@@ -121,9 +121,9 @@ namespace Stylio_Salon
                 // 1. Insert into Booking database table
                 int bookingId = Db.AddBooking(userId, salonId, servicesSummary, parsedDate, parsedTime, parsedTotal);
 
-                // 2. Insert into Payments database table
+                // 2. Insert into Payments database table (Cash payment only)
                 string txnId = "#TXN-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
-                string method = (rbCashPayment != null && rbCashPayment.Checked) ? "Cash" : "UPI";
+                string method = "Cash";
                 Db.AddPayment(txnId, bookingId, userId, userName, userEmail, bSalon, servicesSummary, parsedTotal, method, "Completed");
             }
             catch

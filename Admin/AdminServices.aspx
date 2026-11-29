@@ -162,14 +162,12 @@
 
                         <%-- Pagination Bar --%>
                         <asp:Panel ID="pnlServicesPagination" runat="server" CssClass="admin-users-pagination">
-                            <asp:Label ID="lblPaginationInfo" runat="server" CssClass="admin-users-pagination-info" Text="Showing 1 to 5 of 200 services" />
+                            <asp:Label ID="lblPaginationInfo" runat="server" CssClass="admin-users-pagination-info" Text="Showing 1 to 5 of 6 services" />
                             <asp:Panel ID="pnlPaginationControls" runat="server" CssClass="admin-pagination-controls">
-                                <asp:LinkButton ID="btnPrevPage" runat="server" CssClass="admin-page-btn" Text="&lt;" ToolTip="Previous" />
-                                <asp:LinkButton ID="btnPage1" runat="server" CssClass="admin-page-btn admin-page-btn-active" Text="1" />
-                                <asp:LinkButton ID="btnPage2" runat="server" CssClass="admin-page-btn" Text="2" />
-                                <asp:Label ID="lblEllipsis" runat="server" CssClass="admin-page-ellipsis" Text="..." />
-                                <asp:LinkButton ID="btnPageLast" runat="server" CssClass="admin-page-btn" Text="249" />
-                                <asp:LinkButton ID="btnNextPage" runat="server" CssClass="admin-page-btn" Text="&gt;" ToolTip="Next" />
+                                <asp:LinkButton ID="btnPrevPage" runat="server" CssClass="admin-page-btn" Text="&lt;" ToolTip="Previous" OnClick="btnPrevPage_Click" />
+                                <asp:LinkButton ID="btnPage1" runat="server" CssClass="admin-page-btn admin-page-btn-active" Text="1" OnClick="btnPage1_Click" />
+                                <asp:LinkButton ID="btnPage2" runat="server" CssClass="admin-page-btn" Text="2" OnClick="btnPage2_Click" />
+                                <asp:LinkButton ID="btnNextPage" runat="server" CssClass="admin-page-btn" Text="&gt;" ToolTip="Next" OnClick="btnNextPage_Click" />
                             </asp:Panel>
                         </asp:Panel>
 

@@ -120,22 +120,66 @@ namespace Stylio_Salon
                 foreach (DataRow r in rows) filtered.ImportRow(r);
             }
 
-            if (filtered.Rows.Count == 0)
+            int pageSize = 6;
+            int totalCount = filtered.Rows.Count;
+            int totalPages = Math.Max(1, (int)Math.Ceiling((double)totalCount / pageSize));
+            int currentPage = ViewState["CurrentPage"] != null ? (int)ViewState["CurrentPage"] : 1;
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            ViewState["CurrentPage"] = currentPage;
+
+            DataTable pagedDt = filtered.Clone();
+            int startIdx = (currentPage - 1) * pageSize;
+            for (int rIdx = startIdx; rIdx < startIdx + pageSize && rIdx < totalCount; rIdx++)
+            {
+                pagedDt.ImportRow(filtered.Rows[rIdx]);
+            }
+
+            if (pagedDt.Rows.Count == 0)
             {
                 rptBookings.Visible = false;
                 pnlNoBookings.Visible = true;
+                lblPaginationInfo.Text = "Showing 0 of 0 bookings";
             }
             else
             {
                 rptBookings.Visible = true;
                 pnlNoBookings.Visible = false;
-                rptBookings.DataSource = filtered;
+                rptBookings.DataSource = pagedDt;
                 rptBookings.DataBind();
+                lblPaginationInfo.Text = string.Format("Showing {0} to {1} of {2} bookings",
+                    startIdx + 1, startIdx + pagedDt.Rows.Count, totalCount);
             }
 
-            lblPaginationInfo.Text = string.Format("Showing 1 to {0} of {1} bookings",
-                filtered.Rows.Count, Db.GetTotalBookings());
-            btnPageLast.Text = Db.GetTotalBookings().ToString();
+            btnPage1.CssClass = "admin-page-btn" + (currentPage == 1 ? " admin-page-btn-active" : "");
+            btnPage2.Visible = totalPages >= 2;
+            btnPage2.CssClass = "admin-page-btn" + (currentPage == 2 ? " admin-page-btn-active" : "");
+        }
+
+        protected void btnPage1_Click(object sender, EventArgs e)
+        {
+            ViewState["CurrentPage"] = 1;
+            BindBookings();
+        }
+
+        protected void btnPage2_Click(object sender, EventArgs e)
+        {
+            ViewState["CurrentPage"] = 2;
+            BindBookings();
+        }
+
+        protected void btnPrevPage_Click(object sender, EventArgs e)
+        {
+            int currentPage = ViewState["CurrentPage"] != null ? (int)ViewState["CurrentPage"] : 1;
+            if (currentPage > 1) ViewState["CurrentPage"] = currentPage - 1;
+            BindBookings();
+        }
+
+        protected void btnNextPage_Click(object sender, EventArgs e)
+        {
+            int currentPage = ViewState["CurrentPage"] != null ? (int)ViewState["CurrentPage"] : 1;
+            ViewState["CurrentPage"] = currentPage + 1;
+            BindBookings();
         }
 
         protected void btnTabAll_Click(object sender, EventArgs e)

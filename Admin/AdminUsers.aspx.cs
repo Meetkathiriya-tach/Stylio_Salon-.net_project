@@ -105,25 +105,70 @@ namespace Stylio_Salon
                 i++;
             }
 
-            if (userList.Count == 0)
+            int pageSize = 5;
+            int totalCount = userList.Count;
+            int totalPages = Math.Max(1, (int)Math.Ceiling((double)totalCount / pageSize));
+            int currentPage = ViewState["CurrentPage"] != null ? (int)ViewState["CurrentPage"] : 1;
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            ViewState["CurrentPage"] = currentPage;
+
+            var pagedList = new List<UserRecord>();
+            int startIdx = (currentPage - 1) * pageSize;
+            for (int idx = startIdx; idx < startIdx + pageSize && idx < totalCount; idx++)
+            {
+                pagedList.Add(userList[idx]);
+            }
+
+            if (pagedList.Count == 0)
             {
                 rptUsers.Visible = false;
                 pnlNoUsers.Visible = true;
+                lblPaginationInfo.Text = "Showing 0 of 0 users";
             }
             else
             {
                 rptUsers.Visible = true;
                 pnlNoUsers.Visible = false;
-                rptUsers.DataSource = userList;
+                rptUsers.DataSource = pagedList;
                 rptUsers.DataBind();
+                lblPaginationInfo.Text = string.Format("Showing {0} to {1} of {2} users", startIdx + 1, startIdx + pagedList.Count, totalCount);
             }
 
-            int total = Db.GetTotalUsers();
-            lblPaginationInfo.Text = string.Format("Showing 1 to {0} of {1} users", userList.Count, total);
+            btnPage1.CssClass = "admin-page-btn" + (currentPage == 1 ? " admin-page-btn-active" : "");
+            btnPage2.Visible = totalPages >= 2;
+            btnPage2.CssClass = "admin-page-btn" + (currentPage == 2 ? " admin-page-btn-active" : "");
+        }
+
+        protected void btnPage1_Click(object sender, EventArgs e)
+        {
+            ViewState["CurrentPage"] = 1;
+            BindUsers();
+        }
+
+        protected void btnPage2_Click(object sender, EventArgs e)
+        {
+            ViewState["CurrentPage"] = 2;
+            BindUsers();
+        }
+
+        protected void btnPrevPage_Click(object sender, EventArgs e)
+        {
+            int currentPage = ViewState["CurrentPage"] != null ? (int)ViewState["CurrentPage"] : 1;
+            if (currentPage > 1) ViewState["CurrentPage"] = currentPage - 1;
+            BindUsers();
+        }
+
+        protected void btnNextPage_Click(object sender, EventArgs e)
+        {
+            int currentPage = ViewState["CurrentPage"] != null ? (int)ViewState["CurrentPage"] : 1;
+            ViewState["CurrentPage"] = currentPage + 1;
+            BindUsers();
         }
 
         protected void txtSearchUsers_TextChanged(object sender, EventArgs e)
         {
+            ViewState["CurrentPage"] = 1;
             BindUsers();
         }
 

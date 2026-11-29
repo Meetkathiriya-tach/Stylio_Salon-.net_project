@@ -168,11 +168,15 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[Payments])
 BEGIN
     INSERT INTO [dbo].[Payments] ([TransactionId], [BookingId], [UserId], [CustomerName], [CustomerEmail], [SalonName], [ServiceName], [Amount], [PaymentMethod], [PaymentDate], [Status])
     VALUES
-        ('#TXN-20260808-01', 1, 1, 'Khush Patel', 'khush@gmail.com', 'The Hair Studio', 'Hair Cut', 149.00, 'UPI', DATEADD(day, -5, GETDATE()), 'Completed'),
-        ('#TXN-20260809-02', 2, 4, 'Viraj Vaja', 'virajvaja82@gmail.com', 'Stylio Men''s Salon', 'Hair Color', 500.00, 'Credit Card', DATEADD(day, -4, GETDATE()), 'Completed'),
-        ('#TXN-20260809-03', 3, 7, 'Meet Patel', 'meet@gmail.com', 'Stylio Men''s Salon', 'Facial', 600.00, 'Net Banking', DATEADD(day, -3, GETDATE()), 'Completed'),
-        ('#TXN-20260807-04', 4, 1, 'Rohan Mehta', 'rohan@gmail.com', 'The Mae Mane Salon', 'Hair Spa', 299.00, 'UPI', DATEADD(day, -2, GETDATE()), 'Completed'),
+        ('#TXN-20260808-01', 1, 1, 'Khush Patel', 'khush@gmail.com', 'The Hair Studio', 'Hair Cut', 149.00, 'Cash', DATEADD(day, -5, GETDATE()), 'Completed'),
+        ('#TXN-20260809-02', 2, 4, 'Viraj Vaja', 'virajvaja82@gmail.com', 'Stylio Men''s Salon', 'Hair Color', 500.00, 'Cash', DATEADD(day, -4, GETDATE()), 'Completed'),
+        ('#TXN-20260809-03', 3, 7, 'Meet Patel', 'meet@gmail.com', 'Stylio Men''s Salon', 'Facial', 600.00, 'Cash', DATEADD(day, -3, GETDATE()), 'Completed'),
+        ('#TXN-20260807-04', 4, 1, 'Rohan Mehta', 'rohan@gmail.com', 'The Mae Mane Salon', 'Hair Spa', 299.00, 'Cash', DATEADD(day, -2, GETDATE()), 'Completed'),
         ('#TXN-20260812-05', 1, 4, 'Aman Shah', 'aman@gmail.com', 'The Hair Studio', 'Beard Trim', 99.00, 'Cash', DATEADD(day, -1, GETDATE()), 'Completed');
+END
+ELSE
+BEGIN
+    UPDATE [dbo].[Payments] SET [PaymentMethod] = 'Cash' WHERE [PaymentMethod] <> 'Cash';
 END
 ";
                         using (SqlCommand cmd = new SqlCommand(sql, con))
@@ -1416,7 +1420,7 @@ END
                     SalonName = row["SalonName"] != DBNull.Value ? row["SalonName"].ToString() : "Stylio Men's Salon",
                     ServiceName = row["ServiceName"] != DBNull.Value ? row["ServiceName"].ToString() : "Hair Cut",
                     Amount = Convert.ToDecimal(row["Amount"]),
-                    PaymentMethod = row["PaymentMethod"] != DBNull.Value ? row["PaymentMethod"].ToString() : "UPI",
+                    PaymentMethod = row["PaymentMethod"] != DBNull.Value ? row["PaymentMethod"].ToString() : "Cash",
                     PaymentDate = dtPay,
                     PaymentDateStr = dtPay.ToString("dd MMM-yyyy"),
                     Status = status
@@ -1460,7 +1464,7 @@ END
                     cmd.Parameters.AddWithValue("@sname", string.IsNullOrEmpty(salonName) ? (object)DBNull.Value : salonName);
                     cmd.Parameters.AddWithValue("@serv", string.IsNullOrEmpty(serviceName) ? (object)DBNull.Value : serviceName);
                     cmd.Parameters.AddWithValue("@amt", amount);
-                    cmd.Parameters.AddWithValue("@pmethod", string.IsNullOrEmpty(paymentMethod) ? "UPI" : paymentMethod);
+                    cmd.Parameters.AddWithValue("@pmethod", string.IsNullOrEmpty(paymentMethod) ? "Cash" : paymentMethod);
                     cmd.Parameters.AddWithValue("@status", string.IsNullOrEmpty(status) ? "Completed" : status);
                     con.Open();
                     return cmd.ExecuteNonQuery() > 0;

@@ -1182,7 +1182,10 @@ END
             if (string.IsNullOrEmpty(iconUrl))
             {
                 string cat = (category ?? "").ToLower();
-                if (cat.Contains("beard")) iconUrl = "~/Images/DefaultScreen/icon-beard.png";
+                string sNameLower = (serviceName ?? "").ToLower();
+                if (sNameLower.Contains("spa")) iconUrl = "~/Images/service_icons/icon_hairspa.svg";
+                else if (sNameLower.Contains("tan")) iconUrl = "~/Images/service_icons/icon_dtan.svg";
+                else if (cat.Contains("beard")) iconUrl = "~/Images/DefaultScreen/icon-beard.png";
                 else if (cat.Contains("color")) iconUrl = "~/Images/DefaultScreen/icon-haircolor.png";
                 else if (cat.Contains("facial") || cat.Contains("skin")) iconUrl = "~/Images/DefaultScreen/icon-facial.png";
                 else iconUrl = "~/Images/DefaultScreen/icon-haircut.png";

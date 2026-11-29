@@ -88,3 +88,107 @@ BEGIN
         (1, 2, 'Beard Styling', DATEADD(day, -20, CAST(GETDATE() AS DATE)), '11:30:00', 117.00);
 END
 GO
+
+-- =============================================
+-- Services Table
+-- =============================================
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Services')
+BEGIN
+    CREATE TABLE [dbo].[Services] (
+        [ServiceId]   INT            IDENTITY (1, 1) NOT NULL,
+        [SalonId]     INT            NULL,
+        [ServiceName] NVARCHAR (200) NOT NULL,
+        [Category]    NVARCHAR (100) NOT NULL,
+        [Price]       DECIMAL (18, 2) NOT NULL,
+        [Duration]    NVARCHAR (50)  NULL,
+        [Description] NVARCHAR (MAX) NULL,
+        [IconUrl]     NVARCHAR (500) NULL,
+        [Status]      NVARCHAR (50)  DEFAULT ('Active') NOT NULL,
+        CONSTRAINT [PK_Services] PRIMARY KEY CLUSTERED ([ServiceId] ASC),
+        CONSTRAINT [FK_Services_Salon] FOREIGN KEY ([SalonId]) REFERENCES [dbo].[Salon] ([SalonId]) ON DELETE SET NULL
+    );
+END
+GO
+
+-- Seed Sample Services
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Services])
+BEGIN
+    INSERT INTO [dbo].[Services] ([SalonId], [ServiceName], [Category], [Price], [Duration], [Description], [IconUrl], [Status])
+    VALUES
+        (3, 'Hair Cut', 'Hair', 149.00, '30 Min', 'Professional haircut tailored to face profile and current trends.', '~/Images/DefaultScreen/icon-haircut.png', 'Active'),
+        (3, 'Beard Trim', 'Beard', 99.00, '20 Min', 'Crisp razor beard shaping, hot towel, and nourishing beard oil.', '~/Images/DefaultScreen/icon-beard.png', 'Active'),
+        (1, 'Hair Color', 'Color', 500.00, '60 Min', 'Ammonia-free vibrant hair color and grey coverage.', '~/Images/DefaultScreen/icon-haircolor.png', 'Active'),
+        (1, 'Facial', 'Skin', 600.00, '45 Min', 'Deep pore cleansing, fruit steam, gentle scrub, and face pack.', '~/Images/DefaultScreen/icon-facial.png', 'Active'),
+        (2, 'Hair Spa', 'Hair', 299.00, '60 Min', 'Intense moisture therapy, scalp massage, and anti-dandruff care.', '~/Images/DefaultScreen/icon-haircut.png', 'Active'),
+        (2, 'D-Tan Therapy', 'Skin', 350.00, '30 Min', 'Sun tan removal treatment for glowing clear skin tone.', '~/Images/DefaultScreen/icon-facial.png', 'Active');
+END
+GO
+
+-- =============================================
+-- Reviews Table
+-- =============================================
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Reviews')
+BEGIN
+    CREATE TABLE [dbo].[Reviews] (
+        [ReviewId]     INT            IDENTITY (1, 1) NOT NULL,
+        [UserId]       INT            NULL,
+        [SalonId]      INT            NULL,
+        [CustomerName] NVARCHAR (200) NOT NULL,
+        [SalonName]    NVARCHAR (200) NULL,
+        [Rating]       INT            NOT NULL,
+        [Comment]      NVARCHAR (MAX) NOT NULL,
+        [ReviewDate]   DATETIME       DEFAULT (GETDATE()) NOT NULL,
+        [Status]       NVARCHAR (50)  DEFAULT ('Approved') NOT NULL,
+        CONSTRAINT [PK_Reviews] PRIMARY KEY CLUSTERED ([ReviewId] ASC)
+    );
+END
+GO
+
+-- Seed Sample Reviews
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Reviews])
+BEGIN
+    INSERT INTO [dbo].[Reviews] ([UserId], [SalonId], [CustomerName], [SalonName], [Rating], [Comment], [ReviewDate], [Status])
+    VALUES
+        (1, 3, 'Khush Patel', 'The Hair Studio', 5, 'Great Experience! Very Professional Staff and Clean Environment.', DATEADD(day, -5, GETDATE()), 'Approved'),
+        (4, 3, 'Viraj Vaja', 'The Hair Studio', 5, 'Loved The Haircut and Service, Highly Recommended!', DATEADD(day, -4, GETDATE()), 'Approved'),
+        (7, 1, 'Meet Patel', 'Stylio Men''s Salon', 4, 'Very good ambiance and skilled stylists. Value for money.', DATEADD(day, -3, GETDATE()), 'Approved'),
+        (1, 2, 'Rohan Mehta', 'The Mae Mane Salon', 5, 'Best Salon in Town! The staff was courteous and quick.', DATEADD(day, -2, GETDATE()), 'Approved'),
+        (4, 1, 'Aman Shah', 'Stylio Men''s Salon', 4, 'Top-notch beard trim and hair spa. Will definitely visit again.', DATEADD(day, -1, GETDATE()), 'Approved');
+END
+GO
+
+-- =============================================
+-- Payments Table
+-- =============================================
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Payments')
+BEGIN
+    CREATE TABLE [dbo].[Payments] (
+        [PaymentId]     INT             IDENTITY (1, 1) NOT NULL,
+        [TransactionId] NVARCHAR (100)  NOT NULL,
+        [BookingId]     INT             NULL,
+        [UserId]        INT             NULL,
+        [CustomerName]  NVARCHAR (200)  NOT NULL,
+        [CustomerEmail] NVARCHAR (200)  NULL,
+        [SalonName]     NVARCHAR (200)  NULL,
+        [ServiceName]   NVARCHAR (200)  NULL,
+        [Amount]        DECIMAL (18, 2) NOT NULL,
+        [PaymentMethod] NVARCHAR (100)  NOT NULL,
+        [PaymentDate]   DATETIME        DEFAULT (GETDATE()) NOT NULL,
+        [Status]        NVARCHAR (50)   DEFAULT ('Completed') NOT NULL,
+        CONSTRAINT [PK_Payments] PRIMARY KEY CLUSTERED ([PaymentId] ASC)
+    );
+END
+GO
+
+-- Seed Sample Payments
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Payments])
+BEGIN
+    INSERT INTO [dbo].[Payments] ([TransactionId], [BookingId], [UserId], [CustomerName], [CustomerEmail], [SalonName], [ServiceName], [Amount], [PaymentMethod], [PaymentDate], [Status])
+    VALUES
+        ('#TXN-20260808-01', 1, 1, 'Khush Patel', 'khush@gmail.com', 'The Hair Studio', 'Hair Cut', 149.00, 'UPI', DATEADD(day, -5, GETDATE()), 'Completed'),
+        ('#TXN-20260809-02', 2, 4, 'Viraj Vaja', 'virajvaja82@gmail.com', 'Stylio Men''s Salon', 'Hair Color', 500.00, 'Credit Card', DATEADD(day, -4, GETDATE()), 'Completed'),
+        ('#TXN-20260809-03', 3, 7, 'Meet Patel', 'meet@gmail.com', 'Stylio Men''s Salon', 'Facial', 600.00, 'Net Banking', DATEADD(day, -3, GETDATE()), 'Completed'),
+        ('#TXN-20260807-04', 4, 1, 'Rohan Mehta', 'rohan@gmail.com', 'The Mae Mane Salon', 'Hair Spa', 299.00, 'UPI', DATEADD(day, -2, GETDATE()), 'Completed'),
+        ('#TXN-20260812-05', 1, 4, 'Aman Shah', 'aman@gmail.com', 'The Hair Studio', 'Beard Trim', 99.00, 'Cash', DATEADD(day, -1, GETDATE()), 'Completed');
+END
+GO

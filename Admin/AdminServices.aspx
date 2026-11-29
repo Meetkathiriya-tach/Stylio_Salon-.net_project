@@ -122,10 +122,11 @@
                             <asp:Label ID="lblColDuration" runat="server" Text="Duration" />
                             <asp:Label ID="lblColStatus" runat="server" Text="Status" />
                             <asp:Label ID="lblColPrice" runat="server" Text="Price" />
+                            <asp:Label ID="lblColAction" runat="server" Text="Action" />
                         </asp:Panel>
 
                         <%-- Services List Repeater --%>
-                        <asp:Repeater ID="rptServices" runat="server">
+                        <asp:Repeater ID="rptServices" runat="server" OnItemCommand="rptServices_ItemCommand">
                             <ItemTemplate>
                                 <asp:Panel ID="pnlServiceRow" runat="server" CssClass="admin-services-row">
                                     
@@ -142,7 +143,13 @@
                                         <asp:Label ID="lblStatus" runat="server" CssClass='<%# Eval("StatusCssClass") %>' Text='<%# Eval("Status") %>' />
                                     </asp:Panel>
 
-                                    <asp:Label ID="lblPrice" runat="server" CssClass="admin-service-cell-price" Text='<%# Eval("Price") %>' />
+                                    <asp:Label ID="lblPrice" runat="server" CssClass="admin-service-cell-price" Text='<%# Eval("PriceDisplay") %>' />
+
+                                    <asp:Panel ID="pnlActionCell" runat="server" style="display: flex; align-items: center;">
+                                        <asp:LinkButton ID="btnDeleteService" runat="server" CommandName="DeleteService" CommandArgument='<%# Eval("ServiceId") %>' OnClientClick='<%# "return confirm(\"Are you sure you want to delete service " + Eval("ServiceName") + "?\");" %>' style="color: #d32f2f; background: #ffebee; border-radius: 4px; padding: 4px 8px; text-decoration: none; font-size: 13px; font-weight: bold; cursor: pointer;">
+                                            Delete
+                                        </asp:LinkButton>
+                                    </asp:Panel>
 
                                 </asp:Panel>
                             </ItemTemplate>

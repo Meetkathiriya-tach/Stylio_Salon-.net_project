@@ -75,6 +75,7 @@ namespace Stylio_Salon
         protected global::System.Web.UI.WebControls.Label lblColDuration;
         protected global::System.Web.UI.WebControls.Label lblColStatus;
         protected global::System.Web.UI.WebControls.Label lblColPrice;
+        protected global::System.Web.UI.WebControls.Label lblColAction;
 
         protected global::System.Web.UI.WebControls.Repeater rptServices;
         protected global::System.Web.UI.WebControls.Panel pnlNoServices;

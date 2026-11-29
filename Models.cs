@@ -149,4 +149,121 @@ namespace Stylio_Salon
         public string StatusCssClass { get; set; }
         public string JoinedOn { get; set; }
     }
+
+    public class SalonRecord
+    {
+        public int SalonId { get; set; }
+        public string SalonName { get; set; }
+        public string OwnerName { get; set; }
+        public string PhoneNumber { get; set; }
+        public string Email { get; set; }
+        public string Address { get; set; }
+        public string OpeningHour { get; set; }
+        public string SalonImage { get; set; }
+        public string ImageUrl { get; set; }
+        public string SalonDescription { get; set; }
+        public string Rating { get; set; }
+        public string RatingDisplay
+        {
+            get { return "\u2605 " + (string.IsNullOrEmpty(Rating) ? "4.8" : Rating); }
+        }
+        public string LocationDisplay
+        {
+            get { return "\U0001F4CD " + Address; }
+        }
+        public string Status { get; set; }
+        public string StatusCssClass { get; set; }
+        public int TotalBookings { get; set; }
+    }
+
+    public class ServiceRecord
+    {
+        public int ServiceId { get; set; }
+        public int SalonId { get; set; }
+        public string ServiceName { get; set; }
+        public string SalonName { get; set; }
+        public string Category { get; set; }
+        public decimal Price { get; set; }
+        public string PriceDisplay
+        {
+            get { return "₹" + Price.ToString("0"); }
+        }
+        public string Duration { get; set; }
+        public string Description { get; set; }
+        public string IconUrl { get; set; }
+        public string AvatarUrl { get; set; }
+        public string Status { get; set; }
+        public string StatusCssClass { get; set; }
+    }
+
+    public class ReviewRecord
+    {
+        public int ReviewId { get; set; }
+        public int UserId { get; set; }
+        public int SalonId { get; set; }
+        public string CustomerName { get; set; }
+        public string SalonName { get; set; }
+        public int Rating { get; set; }
+        public string ScoreDisplay
+        {
+            get { return Rating.ToString("0.0"); }
+        }
+        public string Comment { get; set; }
+        public DateTime ReviewDate { get; set; }
+        public string ReviewDateStr { get; set; }
+        public string AvatarUrl { get; set; }
+        public string Status { get; set; }
+        public string StatusDisplay
+        {
+            get { return string.IsNullOrEmpty(Status) ? "Approved" : Status; }
+        }
+        public string StatusCssClass
+        {
+            get
+            {
+                if (string.Equals(Status, "Pending", StringComparison.OrdinalIgnoreCase))
+                    return "admin-status-pending";
+                if (string.Equals(Status, "Rejected", StringComparison.OrdinalIgnoreCase))
+                    return "admin-status-inactive";
+                return "admin-status-approved";
+            }
+        }
+    }
+
+    public class PaymentRecord
+    {
+        public int PaymentId { get; set; }
+        public string TransactionId { get; set; }
+        public int BookingId { get; set; }
+        public int UserId { get; set; }
+        public string CustomerName { get; set; }
+        public string CustomerEmail { get; set; }
+        public string CustomerAvatar { get; set; }
+        public string SalonName { get; set; }
+        public string ServiceName { get; set; }
+        public decimal Amount { get; set; }
+        public string AmountDisplay
+        {
+            get { return "₹" + Amount.ToString("N0"); }
+        }
+        public string PaymentMethod { get; set; }
+        public DateTime PaymentDate { get; set; }
+        public string PaymentDateStr { get; set; }
+        public string Status { get; set; }
+        public string StatusDisplay
+        {
+            get { return string.IsNullOrEmpty(Status) ? "Completed" : Status; }
+        }
+        public string StatusCssClass
+        {
+            get
+            {
+                if (string.Equals(Status, "Pending", StringComparison.OrdinalIgnoreCase))
+                    return "admin-status-pending";
+                if (string.Equals(Status, "Failed", StringComparison.OrdinalIgnoreCase))
+                    return "admin-status-failed";
+                return "admin-status-completed";
+            }
+        }
+    }
 }

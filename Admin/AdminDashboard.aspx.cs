@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Data;
 using System.Web;
 using System.Web.UI;
 
@@ -29,6 +31,7 @@ namespace Stylio_Salon
 
                 // Load live stats from database
                 LoadDashboardStats();
+                BindRecentBookings();
             }
         }
 
@@ -49,6 +52,60 @@ namespace Stylio_Salon
             // Total Revenue
             decimal totalRevenue = Db.GetTotalRevenue();
             lblStatRevenueValue.Text = "\u20B9" + totalRevenue.ToString("N0");
+
+            // Total Reviews & Approvals
+            int totalReviews = Db.GetTotalReviews();
+            lblStatReviewsValue.Text = totalReviews.ToString("N0");
+        }
+
+        private void BindRecentBookings()
+        {
+            DataTable dt = Db.GetAllBookings();
+            var list = new List<BookingRecord>();
+
+            string[] avatarCycle = new string[] {
+                "~/Images/admin_icons/avatar_coral.svg",
+                "~/Images/admin_icons/avatar_teal.svg"
+            };
+
+            int count = 0;
+            foreach (DataRow row in dt.Rows)
+            {
+                if (count >= 5) break;
+
+                DateTime bDate = Convert.ToDateTime(row["BookingDate"]);
+                string status = row["Status"].ToString();
+
+                list.Add(new BookingRecord
+                {
+                    BookingId = Convert.ToInt32(row["BookingId"]),
+                    CustomerName = row["CustomerName"].ToString(),
+                    SalonName = row["SalonName"].ToString(),
+                    BookingDate = bDate,
+                    BookingDateStr = bDate.ToString("dd MMM-yyyy"),
+                    Status = status,
+                    StatusDisplay = status,
+                    StatusCssClass = string.Equals(status, "Completed", StringComparison.OrdinalIgnoreCase)
+                        ? "admin-status-badge badge-completed"
+                        : "admin-status-badge badge-pending",
+                    AvatarUrl = avatarCycle[count % avatarCycle.Length]
+                });
+
+                count++;
+            }
+
+            if (list.Count == 0)
+            {
+                rptRecentBookings.Visible = false;
+                pnlNoRecentBookings.Visible = true;
+            }
+            else
+            {
+                rptRecentBookings.Visible = true;
+                pnlNoRecentBookings.Visible = false;
+                rptRecentBookings.DataSource = list;
+                rptRecentBookings.DataBind();
+            }
         }
 
         protected void btnNavLogout_Click(object sender, EventArgs e)

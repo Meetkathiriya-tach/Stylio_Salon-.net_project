@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Web;
 using System.Web.UI;
+using System.Web.UI.WebControls;
 
 namespace Stylio_Salon
 {
@@ -25,27 +28,66 @@ namespace Stylio_Salon
                         lblAdminName.Text = name;
                     }
                 }
+
+                BindReviews();
             }
+        }
+
+        private void BindReviews()
+        {
+            List<ReviewRecord> reviews = Db.GetReviewsList();
+            string keyword = txtSearchReviews.Text.Trim();
+            if (string.IsNullOrEmpty(keyword))
+            {
+                keyword = txtSearch.Text.Trim();
+            }
+
+            if (!string.IsNullOrEmpty(keyword))
+            {
+                reviews = reviews.Where(r =>
+                    (r.CustomerName != null && r.CustomerName.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    (r.SalonName != null && r.SalonName.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    (r.Comment != null && r.Comment.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0)
+                ).ToList();
+            }
+
+            if (reviews.Count == 0)
+            {
+                rptReviews.Visible = false;
+                pnlNoReviews.Visible = true;
+            }
+            else
+            {
+                rptReviews.Visible = true;
+                pnlNoReviews.Visible = false;
+                rptReviews.DataSource = reviews;
+                rptReviews.DataBind();
+            }
+
+            lblPaginationInfo.Text = string.Format("Showing 1 to {0} of {1} reviews", reviews.Count, Db.GetTotalReviews());
         }
 
         protected void txtSearchReviews_TextChanged(object sender, EventArgs e)
         {
-            string keyword = txtSearchReviews.Text.Trim().ToLower();
-            if (string.IsNullOrEmpty(keyword))
-            {
-                pnlReviewRow1.Visible = true;
-                pnlReviewRow2.Visible = true;
-                pnlReviewRow3.Visible = true;
-                pnlReviewRow4.Visible = true;
-                pnlReviewRow5.Visible = true;
-                return;
-            }
+            BindReviews();
+        }
 
-            pnlReviewRow1.Visible = lblUserName1.Text.ToLower().Contains(keyword) || lblSalonName1.Text.ToLower().Contains(keyword) || lblText1.Text.ToLower().Contains(keyword);
-            pnlReviewRow2.Visible = lblUserName2.Text.ToLower().Contains(keyword) || lblSalonName2.Text.ToLower().Contains(keyword) || lblText2.Text.ToLower().Contains(keyword);
-            pnlReviewRow3.Visible = lblUserName3.Text.ToLower().Contains(keyword) || lblSalonName3.Text.ToLower().Contains(keyword) || lblText3.Text.ToLower().Contains(keyword);
-            pnlReviewRow4.Visible = lblUserName4.Text.ToLower().Contains(keyword) || lblSalonName4.Text.ToLower().Contains(keyword) || lblText4.Text.ToLower().Contains(keyword);
-            pnlReviewRow5.Visible = lblUserName5.Text.ToLower().Contains(keyword) || lblSalonName5.Text.ToLower().Contains(keyword) || lblText5.Text.ToLower().Contains(keyword);
+        protected void rptReviews_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            int reviewId;
+            if (e.CommandArgument != null && int.TryParse(e.CommandArgument.ToString(), out reviewId))
+            {
+                if (e.CommandName == "Approve")
+                {
+                    Db.UpdateReviewStatus(reviewId, "Approved");
+                    BindReviews();
+                }
+                else if (e.CommandName == "Delete")
+                {
+                    Db.DeleteReview(reviewId);
+                    BindReviews();
+                }
+            }
         }
 
         protected void btnNavLogout_Click(object sender, EventArgs e)

@@ -158,45 +158,42 @@ namespace Stylio_Salon
 
         private void BindServices()
         {
-            var services = new List<Service>
-            {
-                new Service { Name = "Hair Cut",   IconUrl = "~/Images/DefaultScreen/icon-haircut.png" },
-                new Service { Name = "Beard",      IconUrl = "~/Images/DefaultScreen/icon-beard.png" },
-                new Service { Name = "Hair Color", IconUrl = "~/Images/DefaultScreen/icon-haircolor.png" },
-                new Service { Name = "Facial",     IconUrl = "~/Images/DefaultScreen/icon-facial.png" }
-            };
-
+            List<Service> services = Db.GetCatalogServicesList();
             rptServices.DataSource = services;
             rptServices.DataBind();
         }
 
         private void BindReviews()
         {
-            var reviews = new List<Review>
-            {
-                new Review
-                {
-                    Name      = "Khush Patel",
-                    Comment   = "Great Experience! Very Professional Staff and Clean Environment.",
-                    AvatarUrl = "~/Images/DefaultScreen/reviewer1.png"
-                },
-                new Review
-                {
-                    Name      = "Viraj Vaja",
-                    Comment   = "Loved The Haircut and Service, Highly Recommended!",
-                    AvatarUrl = "~/Images/DefaultScreen/reviewer1.png"
-                },
-                new Review
-                {
-                    Name      = "Meet Patel",
-                    Comment   = "Best Salon in Town! Will visit Again.",
-                    AvatarUrl = "~/Images/DefaultScreen/reviewer1.png"
-                }
-            };
-
+            List<Review> reviews = Db.GetApprovedReviewsList();
             if (ReviewsPage.SubmittedReviews.Count > 0)
             {
                 reviews.InsertRange(0, ReviewsPage.SubmittedReviews);
+            }
+
+            if (reviews.Count == 0)
+            {
+                reviews = new List<Review>
+                {
+                    new Review
+                    {
+                        Name      = "Khush Patel",
+                        Comment   = "Great Experience! Very Professional Staff and Clean Environment.",
+                        AvatarUrl = "~/Images/DefaultScreen/reviewer1.png"
+                    },
+                    new Review
+                    {
+                        Name      = "Viraj Vaja",
+                        Comment   = "Loved The Haircut and Service, Highly Recommended!",
+                        AvatarUrl = "~/Images/DefaultScreen/reviewer1.png"
+                    },
+                    new Review
+                    {
+                        Name      = "Meet Patel",
+                        Comment   = "Best Salon in Town! Will visit Again.",
+                        AvatarUrl = "~/Images/DefaultScreen/reviewer1.png"
+                    }
+                };
             }
 
             rptReviews.DataSource = reviews;

@@ -11,13 +11,18 @@ namespace Stylio_Salon
     public class Db
     {
         private static string _connectionString;
+        private static bool _schemaInitialized = false;
+        private static readonly object _schemaLock = new object();
 
         public static string connectionString
         {
             get
             {
                 if (!string.IsNullOrEmpty(_connectionString))
+                {
+                    EnsureDatabaseSchema();
                     return _connectionString;
+                }
 
                 EnsureDataDirectory();
 
@@ -26,6 +31,7 @@ namespace Stylio_Salon
                 if (TestConnection(appDataConn))
                 {
                     _connectionString = appDataConn;
+                    EnsureDatabaseSchema();
                     return _connectionString;
                 }
 
@@ -36,6 +42,7 @@ namespace Stylio_Salon
                     if (!string.IsNullOrEmpty(webConfigConn) && TestConnection(webConfigConn))
                     {
                         _connectionString = webConfigConn;
+                        EnsureDatabaseSchema();
                         return _connectionString;
                     }
                 }
@@ -45,15 +52,131 @@ namespace Stylio_Salon
                 if (TestConnection(projectModelsConn))
                 {
                     _connectionString = projectModelsConn;
+                    EnsureDatabaseSchema();
                     return _connectionString;
                 }
 
                 _connectionString = appDataConn;
+                EnsureDatabaseSchema();
                 return _connectionString;
             }
             set
             {
                 _connectionString = value;
+            }
+        }
+
+        public static void EnsureDatabaseSchema()
+        {
+            if (_schemaInitialized) return;
+            lock (_schemaLock)
+            {
+                if (_schemaInitialized) return;
+                try
+                {
+                    if (string.IsNullOrEmpty(_connectionString)) return;
+
+                    using (SqlConnection con = new SqlConnection(_connectionString))
+                    {
+                        con.Open();
+                        string sql = @"
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Services')
+BEGIN
+    CREATE TABLE [dbo].[Services] (
+        [ServiceId]   INT             IDENTITY (1, 1) NOT NULL,
+        [SalonId]     INT             NULL,
+        [ServiceName] NVARCHAR (200)  NOT NULL,
+        [Category]    NVARCHAR (100)  NOT NULL,
+        [Price]       DECIMAL (18, 2) NOT NULL,
+        [Duration]    NVARCHAR (50)   NULL,
+        [Description] NVARCHAR (MAX)  NULL,
+        [IconUrl]     NVARCHAR (500)  NULL,
+        [Status]      NVARCHAR (50)   DEFAULT ('Active') NOT NULL,
+        CONSTRAINT [PK_Services] PRIMARY KEY CLUSTERED ([ServiceId] ASC)
+    );
+END
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Services])
+BEGIN
+    INSERT INTO [dbo].[Services] ([SalonId], [ServiceName], [Category], [Price], [Duration], [Description], [IconUrl], [Status])
+    VALUES
+        (3, 'Hair Cut', 'Hair', 149.00, '30 Min', 'Professional haircut tailored to face profile and current trends.', '~/Images/DefaultScreen/icon-haircut.png', 'Active'),
+        (3, 'Beard Trim', 'Beard', 99.00, '20 Min', 'Crisp razor beard shaping, hot towel, and nourishing beard oil.', '~/Images/DefaultScreen/icon-beard.png', 'Active'),
+        (1, 'Hair Color', 'Color', 500.00, '60 Min', 'Ammonia-free vibrant hair color and grey coverage.', '~/Images/DefaultScreen/icon-haircolor.png', 'Active'),
+        (1, 'Facial', 'Skin', 600.00, '45 Min', 'Deep pore cleansing, fruit steam, gentle scrub, and face pack.', '~/Images/DefaultScreen/icon-facial.png', 'Active'),
+        (2, 'Hair Spa', 'Hair', 299.00, '60 Min', 'Intense moisture therapy, scalp massage, and anti-dandruff care.', '~/Images/DefaultScreen/icon-haircut.png', 'Active'),
+        (2, 'D-Tan Therapy', 'Skin', 350.00, '30 Min', 'Sun tan removal treatment for glowing clear skin tone.', '~/Images/DefaultScreen/icon-facial.png', 'Active');
+END
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Reviews')
+BEGIN
+    CREATE TABLE [dbo].[Reviews] (
+        [ReviewId]     INT            IDENTITY (1, 1) NOT NULL,
+        [UserId]       INT            NULL,
+        [SalonId]      INT            NULL,
+        [CustomerName] NVARCHAR (200) NOT NULL,
+        [SalonName]    NVARCHAR (200) NULL,
+        [Rating]       INT            NOT NULL,
+        [Comment]      NVARCHAR (MAX) NOT NULL,
+        [ReviewDate]   DATETIME       DEFAULT (GETDATE()) NOT NULL,
+        [Status]       NVARCHAR (50)  DEFAULT ('Approved') NOT NULL,
+        CONSTRAINT [PK_Reviews] PRIMARY KEY CLUSTERED ([ReviewId] ASC)
+    );
+END
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Reviews])
+BEGIN
+    INSERT INTO [dbo].[Reviews] ([UserId], [SalonId], [CustomerName], [SalonName], [Rating], [Comment], [ReviewDate], [Status])
+    VALUES
+        (1, 3, 'Khush Patel', 'The Hair Studio', 5, 'Great Experience! Very Professional Staff and Clean Environment.', DATEADD(day, -5, GETDATE()), 'Approved'),
+        (4, 3, 'Viraj Vaja', 'The Hair Studio', 5, 'Loved The Haircut and Service, Highly Recommended!', DATEADD(day, -4, GETDATE()), 'Approved'),
+        (7, 1, 'Meet Patel', 'Stylio Men''s Salon', 4, 'Very good ambiance and skilled stylists. Value for money.', DATEADD(day, -3, GETDATE()), 'Approved'),
+        (1, 2, 'Rohan Mehta', 'The Mae Mane Salon', 5, 'Best Salon in Town! The staff was courteous and quick.', DATEADD(day, -2, GETDATE()), 'Approved'),
+        (4, 1, 'Aman Shah', 'Stylio Men''s Salon', 4, 'Top-notch beard trim and hair spa. Will definitely visit again.', DATEADD(day, -1, GETDATE()), 'Approved');
+END
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Payments')
+BEGIN
+    CREATE TABLE [dbo].[Payments] (
+        [PaymentId]     INT             IDENTITY (1, 1) NOT NULL,
+        [TransactionId] NVARCHAR (100)  NOT NULL,
+        [BookingId]     INT             NULL,
+        [UserId]        INT             NULL,
+        [CustomerName]  NVARCHAR (200)  NOT NULL,
+        [CustomerEmail] NVARCHAR (200)  NULL,
+        [SalonName]     NVARCHAR (200)  NULL,
+        [ServiceName]   NVARCHAR (200)  NULL,
+        [Amount]        DECIMAL (18, 2) NOT NULL,
+        [PaymentMethod] NVARCHAR (100)  NOT NULL,
+        [PaymentDate]   DATETIME        DEFAULT (GETDATE()) NOT NULL,
+        [Status]        NVARCHAR (50)   DEFAULT ('Completed') NOT NULL,
+        CONSTRAINT [PK_Payments] PRIMARY KEY CLUSTERED ([PaymentId] ASC)
+    );
+END
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Payments])
+BEGIN
+    INSERT INTO [dbo].[Payments] ([TransactionId], [BookingId], [UserId], [CustomerName], [CustomerEmail], [SalonName], [ServiceName], [Amount], [PaymentMethod], [PaymentDate], [Status])
+    VALUES
+        ('#TXN-20260808-01', 1, 1, 'Khush Patel', 'khush@gmail.com', 'The Hair Studio', 'Hair Cut', 149.00, 'UPI', DATEADD(day, -5, GETDATE()), 'Completed'),
+        ('#TXN-20260809-02', 2, 4, 'Viraj Vaja', 'virajvaja82@gmail.com', 'Stylio Men''s Salon', 'Hair Color', 500.00, 'Credit Card', DATEADD(day, -4, GETDATE()), 'Completed'),
+        ('#TXN-20260809-03', 3, 7, 'Meet Patel', 'meet@gmail.com', 'Stylio Men''s Salon', 'Facial', 600.00, 'Net Banking', DATEADD(day, -3, GETDATE()), 'Completed'),
+        ('#TXN-20260807-04', 4, 1, 'Rohan Mehta', 'rohan@gmail.com', 'The Mae Mane Salon', 'Hair Spa', 299.00, 'UPI', DATEADD(day, -2, GETDATE()), 'Completed'),
+        ('#TXN-20260812-05', 1, 4, 'Aman Shah', 'aman@gmail.com', 'The Hair Studio', 'Beard Trim', 99.00, 'Cash', DATEADD(day, -1, GETDATE()), 'Completed');
+END
+";
+                        using (SqlCommand cmd = new SqlCommand(sql, con))
+                        {
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+                    EnsureDefaultAdmin();
+                    _schemaInitialized = true;
+                }
+                catch
+                {
+                    // Suppress if already created
+                }
             }
         }
 
@@ -388,15 +511,60 @@ namespace Stylio_Salon
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
+                // 1. Delete payments belonging to bookings of this salon
+                using (SqlCommand delPay = new SqlCommand("DELETE FROM Payments WHERE BookingId IN (SELECT BookingId FROM Booking WHERE SalonId=@sid)", con))
+                {
+                    delPay.Parameters.AddWithValue("@sid", salonId);
+                    delPay.ExecuteNonQuery();
+                }
+                // 2. Delete bookings
                 using (SqlCommand delBookings = new SqlCommand("DELETE FROM Booking WHERE SalonId=@sid", con))
                 {
                     delBookings.Parameters.AddWithValue("@sid", salonId);
                     delBookings.ExecuteNonQuery();
                 }
+                // 3. Detach services and reviews from this salon
+                using (SqlCommand updServices = new SqlCommand("UPDATE Services SET SalonId=NULL WHERE SalonId=@sid", con))
+                {
+                    updServices.Parameters.AddWithValue("@sid", salonId);
+                    updServices.ExecuteNonQuery();
+                }
+                using (SqlCommand updReviews = new SqlCommand("UPDATE Reviews SET SalonId=NULL WHERE SalonId=@sid", con))
+                {
+                    updReviews.Parameters.AddWithValue("@sid", salonId);
+                    updReviews.ExecuteNonQuery();
+                }
+                // 4. Delete the salon
                 using (SqlCommand delSalon = new SqlCommand("DELETE FROM Salon WHERE SalonId=@sid", con))
                 {
                     delSalon.Parameters.AddWithValue("@sid", salonId);
                     return delSalon.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        public static bool UpdateSalon(int salonId, string ownerName, string phone, string email,
+                                       string description, string address,
+                                       string openingHour, string salonName, string salonImage = null)
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = string.IsNullOrEmpty(salonImage)
+                    ? "UPDATE Salon SET OwnerName=@owner, PhoneNumber=@phone, Email=@email, SalonDescription=@desc, Address=@address, OpeningHour=@hour, SalonName=@name WHERE SalonId=@sid"
+                    : "UPDATE Salon SET OwnerName=@owner, PhoneNumber=@phone, Email=@email, SalonDescription=@desc, Address=@address, OpeningHour=@hour, SalonName=@name, SalonImage=@img WHERE SalonId=@sid";
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@owner", ownerName ?? "");
+                    cmd.Parameters.AddWithValue("@phone", phone ?? "");
+                    cmd.Parameters.AddWithValue("@email", email ?? "");
+                    cmd.Parameters.AddWithValue("@desc", string.IsNullOrEmpty(description) ? (object)DBNull.Value : description);
+                    cmd.Parameters.AddWithValue("@address", address ?? "");
+                    cmd.Parameters.AddWithValue("@hour", string.IsNullOrEmpty(openingHour) ? (object)DBNull.Value : openingHour);
+                    cmd.Parameters.AddWithValue("@name", salonName ?? "");
+                    cmd.Parameters.AddWithValue("@sid", salonId);
+                    if (!string.IsNullOrEmpty(salonImage)) cmd.Parameters.AddWithValue("@img", salonImage);
+                    con.Open();
+                    return cmd.ExecuteNonQuery() > 0;
                 }
             }
         }
@@ -545,6 +713,24 @@ namespace Stylio_Salon
                 cmd.Parameters.AddWithValue("@uid", userId);
                 con.Open();
                 return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static bool DeleteBooking(int bookingId)
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                using (SqlCommand delPay = new SqlCommand("DELETE FROM Payments WHERE BookingId = @id", con))
+                {
+                    delPay.Parameters.AddWithValue("@id", bookingId);
+                    delPay.ExecuteNonQuery();
+                }
+                using (SqlCommand cmd = new SqlCommand("DELETE FROM Booking WHERE BookingId = @id", con))
+                {
+                    cmd.Parameters.AddWithValue("@id", bookingId);
+                    return cmd.ExecuteNonQuery() > 0;
+                }
             }
         }
 
@@ -790,6 +976,487 @@ namespace Stylio_Salon
                 new ServiceCatalogItem { Name = "Intense Hair Spa & Repair", Category = "Hair", Description = "Deep conditioning mask and scalp massage.", Duration = "45 mins", PriceRange = "₹399", IconUrl = "~/Images/DefaultScreen/icon-haircut.png" },
                 new ServiceCatalogItem { Name = "D-Tan & Skin Brightening", Category = "Skin", Description = "Instant glow therapy to remove UV tan.", Duration = "30 mins", PriceRange = "₹300", IconUrl = "~/Images/DefaultScreen/icon-facial.png" }
             };
+        }
+
+        /// <summary>
+        /// Returns all salons as a generic List<SalonRecord> for Admin Salons CRUD management.
+        /// </summary>
+        public static List<SalonRecord> GetAdminSalonsList()
+        {
+            var list = new List<SalonRecord>();
+            DataTable dt = GetAllSalons();
+            foreach (DataRow row in dt.Rows)
+            {
+                int sid = Convert.ToInt32(row["SalonId"]);
+                list.Add(new SalonRecord
+                {
+                    SalonId = sid,
+                    SalonName = row["SalonName"].ToString(),
+                    OwnerName = row["OwnerName"] != DBNull.Value ? row["OwnerName"].ToString() : "",
+                    PhoneNumber = row["PhoneNumber"] != DBNull.Value ? row["PhoneNumber"].ToString() : "",
+                    Email = row["Email"] != DBNull.Value ? row["Email"].ToString() : "",
+                    Address = row["Address"] != DBNull.Value ? row["Address"].ToString() : "",
+                    OpeningHour = row["OpeningHour"] != DBNull.Value ? row["OpeningHour"].ToString() : "09:00 AM - 09:00 PM",
+                    SalonImage = row["SalonImage"] != DBNull.Value ? row["SalonImage"].ToString() : "salon_stylio.png",
+                    ImageUrl = ResolveSalonImage(row["SalonImage"]),
+                    SalonDescription = row["SalonDescription"] != DBNull.Value ? row["SalonDescription"].ToString() : "Hair Cut, Beard, Facial",
+                    Rating = "4.8",
+                    Status = "Active",
+                    StatusCssClass = "admin-status-active"
+                });
+            }
+            return list;
+        }
+
+        // ======================== SERVICES CRUD ========================
+
+        public static DataTable GetAllServices()
+        {
+            DataTable dt = new DataTable();
+            string query = @"SELECT s.ServiceId, s.SalonId, s.ServiceName, s.Category, s.Price, s.Duration, 
+                                    s.Description, s.IconUrl, s.Status,
+                                    ISNULL(sal.SalonName, 'All Salons') AS SalonName
+                             FROM Services s
+                             LEFT JOIN Salon sal ON s.SalonId = sal.SalonId
+                             ORDER BY s.ServiceId";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlDataAdapter da = new SqlDataAdapter(query, con))
+            {
+                da.Fill(dt);
+            }
+            return dt;
+        }
+
+        public static List<ServiceRecord> GetServicesList()
+        {
+            var list = new List<ServiceRecord>();
+            DataTable dt = GetAllServices();
+            string[] avatarCycle = new string[] {
+                "~/Images/admin_icons/avatar_coral.svg",
+                "~/Images/admin_icons/avatar_teal.svg"
+            };
+            int idx = 0;
+            foreach (DataRow row in dt.Rows)
+            {
+                string status = row["Status"] != DBNull.Value ? row["Status"].ToString() : "Active";
+                list.Add(new ServiceRecord
+                {
+                    ServiceId = Convert.ToInt32(row["ServiceId"]),
+                    SalonId = row["SalonId"] != DBNull.Value ? Convert.ToInt32(row["SalonId"]) : 0,
+                    ServiceName = row["ServiceName"].ToString(),
+                    SalonName = row["SalonName"].ToString(),
+                    Category = row["Category"] != DBNull.Value ? row["Category"].ToString() : "General",
+                    Price = Convert.ToDecimal(row["Price"]),
+                    Duration = row["Duration"] != DBNull.Value ? row["Duration"].ToString() : "30 Min",
+                    Description = row["Description"] != DBNull.Value ? row["Description"].ToString() : "",
+                    IconUrl = row["IconUrl"] != DBNull.Value ? row["IconUrl"].ToString() : "~/Images/DefaultScreen/icon-haircut.png",
+                    AvatarUrl = avatarCycle[idx % avatarCycle.Length],
+                    Status = status,
+                    StatusCssClass = string.Equals(status, "Active", StringComparison.OrdinalIgnoreCase) ? "admin-user-badge-active" : "admin-status-inactive"
+                });
+                idx++;
+            }
+            return list;
+        }
+
+        public static List<Service> GetCatalogServicesList()
+        {
+            var list = new List<Service>();
+            DataTable dt = GetAllServices();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (DataRow row in dt.Rows)
+            {
+                string name = row["ServiceName"].ToString();
+                if (!seen.Contains(name))
+                {
+                    seen.Add(name);
+                    string icon = row["IconUrl"] != DBNull.Value && !string.IsNullOrEmpty(row["IconUrl"].ToString())
+                        ? row["IconUrl"].ToString()
+                        : "~/Images/DefaultScreen/icon-haircut.png";
+                    list.Add(new Service { Name = name, IconUrl = icon });
+                }
+            }
+            if (list.Count == 0)
+            {
+                list.Add(new Service { Name = "Hair Cut", IconUrl = "~/Images/DefaultScreen/icon-haircut.png" });
+                list.Add(new Service { Name = "Beard", IconUrl = "~/Images/DefaultScreen/icon-beard.png" });
+                list.Add(new Service { Name = "Hair Color", IconUrl = "~/Images/DefaultScreen/icon-haircolor.png" });
+                list.Add(new Service { Name = "Facial", IconUrl = "~/Images/DefaultScreen/icon-facial.png" });
+            }
+            return list;
+        }
+
+        public static DataRow GetServiceById(int serviceId)
+        {
+            DataTable dt = new DataTable();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand("SELECT * FROM Services WHERE ServiceId = @id", con))
+            {
+                cmd.Parameters.AddWithValue("@id", serviceId);
+                con.Open();
+                new SqlDataAdapter(cmd).Fill(dt);
+            }
+            return dt.Rows.Count > 0 ? dt.Rows[0] : null;
+        }
+
+        public static bool AddService(int? salonId, string serviceName, string category, decimal price, string duration, string description, string iconUrl = null, string status = "Active")
+        {
+            if (string.IsNullOrEmpty(iconUrl))
+            {
+                string cat = (category ?? "").ToLower();
+                if (cat.Contains("beard")) iconUrl = "~/Images/DefaultScreen/icon-beard.png";
+                else if (cat.Contains("color")) iconUrl = "~/Images/DefaultScreen/icon-haircolor.png";
+                else if (cat.Contains("facial") || cat.Contains("skin")) iconUrl = "~/Images/DefaultScreen/icon-facial.png";
+                else iconUrl = "~/Images/DefaultScreen/icon-haircut.png";
+            }
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = "INSERT INTO Services (SalonId, ServiceName, Category, Price, Duration, Description, IconUrl, Status) " +
+                               "VALUES (@sid, @name, @cat, @price, @dur, @desc, @icon, @status)";
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@sid", salonId.HasValue && salonId.Value > 0 ? (object)salonId.Value : DBNull.Value);
+                    cmd.Parameters.AddWithValue("@name", serviceName);
+                    cmd.Parameters.AddWithValue("@cat", category ?? "General");
+                    cmd.Parameters.AddWithValue("@price", price);
+                    cmd.Parameters.AddWithValue("@dur", string.IsNullOrEmpty(duration) ? (object)DBNull.Value : duration);
+                    cmd.Parameters.AddWithValue("@desc", string.IsNullOrEmpty(description) ? (object)DBNull.Value : description);
+                    cmd.Parameters.AddWithValue("@icon", iconUrl);
+                    cmd.Parameters.AddWithValue("@status", string.IsNullOrEmpty(status) ? "Active" : status);
+                    con.Open();
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        public static bool UpdateService(int serviceId, int? salonId, string serviceName, string category, decimal price, string duration, string description, string status)
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = "UPDATE Services SET SalonId=@sid, ServiceName=@name, Category=@cat, Price=@price, Duration=@dur, Description=@desc, Status=@status WHERE ServiceId=@id";
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@sid", salonId.HasValue && salonId.Value > 0 ? (object)salonId.Value : DBNull.Value);
+                    cmd.Parameters.AddWithValue("@name", serviceName);
+                    cmd.Parameters.AddWithValue("@cat", category ?? "General");
+                    cmd.Parameters.AddWithValue("@price", price);
+                    cmd.Parameters.AddWithValue("@dur", string.IsNullOrEmpty(duration) ? (object)DBNull.Value : duration);
+                    cmd.Parameters.AddWithValue("@desc", string.IsNullOrEmpty(description) ? (object)DBNull.Value : description);
+                    cmd.Parameters.AddWithValue("@status", string.IsNullOrEmpty(status) ? "Active" : status);
+                    cmd.Parameters.AddWithValue("@id", serviceId);
+                    con.Open();
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        public static bool DeleteService(int serviceId)
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand("DELETE FROM Services WHERE ServiceId = @id", con))
+            {
+                cmd.Parameters.AddWithValue("@id", serviceId);
+                con.Open();
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static DataTable SearchServices(string keyword)
+        {
+            DataTable dt = new DataTable();
+            string query = @"SELECT s.ServiceId, s.SalonId, s.ServiceName, s.Category, s.Price, s.Duration, 
+                                    s.Description, s.IconUrl, s.Status,
+                                    ISNULL(sal.SalonName, 'All Salons') AS SalonName
+                             FROM Services s
+                             LEFT JOIN Salon sal ON s.SalonId = sal.SalonId
+                             WHERE s.ServiceName LIKE @kw OR s.Category LIKE @kw OR sal.SalonName LIKE @kw
+                             ORDER BY s.ServiceId";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                cmd.Parameters.AddWithValue("@kw", "%" + keyword + "%");
+                con.Open();
+                new SqlDataAdapter(cmd).Fill(dt);
+            }
+            return dt;
+        }
+
+        public static int GetTotalServices()
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM Services", con))
+            {
+                con.Open();
+                return Convert.ToInt32(cmd.ExecuteScalar());
+            }
+        }
+
+        // ======================== REVIEWS CRUD ========================
+
+        public static DataTable GetAllReviews()
+        {
+            DataTable dt = new DataTable();
+            string query = "SELECT ReviewId, UserId, SalonId, CustomerName, SalonName, Rating, Comment, ReviewDate, Status FROM Reviews ORDER BY ReviewDate DESC";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlDataAdapter da = new SqlDataAdapter(query, con))
+            {
+                da.Fill(dt);
+            }
+            return dt;
+        }
+
+        public static List<ReviewRecord> GetReviewsList()
+        {
+            var list = new List<ReviewRecord>();
+            DataTable dt = GetAllReviews();
+            string[] avatarCycle = new string[] {
+                "~/Images/admin_icons/avatar_coral.svg",
+                "~/Images/admin_icons/avatar_teal.svg"
+            };
+            int idx = 0;
+            foreach (DataRow row in dt.Rows)
+            {
+                DateTime dtReview = Convert.ToDateTime(row["ReviewDate"]);
+                string status = row["Status"] != DBNull.Value ? row["Status"].ToString() : "Approved";
+                list.Add(new ReviewRecord
+                {
+                    ReviewId = Convert.ToInt32(row["ReviewId"]),
+                    UserId = row["UserId"] != DBNull.Value ? Convert.ToInt32(row["UserId"]) : 0,
+                    SalonId = row["SalonId"] != DBNull.Value ? Convert.ToInt32(row["SalonId"]) : 0,
+                    CustomerName = row["CustomerName"].ToString(),
+                    SalonName = row["SalonName"] != DBNull.Value ? row["SalonName"].ToString() : "Stylio Salon",
+                    Rating = Convert.ToInt32(row["Rating"]),
+                    Comment = row["Comment"].ToString(),
+                    ReviewDate = dtReview,
+                    ReviewDateStr = dtReview.ToString("dd MMM-yyyy"),
+                    AvatarUrl = avatarCycle[idx % avatarCycle.Length],
+                    Status = status
+                });
+                idx++;
+            }
+            return list;
+        }
+
+        public static List<Review> GetApprovedReviewsList()
+        {
+            var list = new List<Review>();
+            DataTable dt = new DataTable();
+            string query = "SELECT CustomerName, Comment FROM Reviews WHERE Status = 'Approved' ORDER BY ReviewDate DESC";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlDataAdapter da = new SqlDataAdapter(query, con))
+            {
+                da.Fill(dt);
+            }
+            foreach (DataRow row in dt.Rows)
+            {
+                list.Add(new Review
+                {
+                    Name = row["CustomerName"].ToString(),
+                    Comment = row["Comment"].ToString(),
+                    AvatarUrl = "~/Images/DefaultScreen/reviewer1.png"
+                });
+            }
+            return list;
+        }
+
+        public static bool AddReview(int? userId, int? salonId, string customerName, string salonName, int rating, string comment, string status = "Approved")
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = "INSERT INTO Reviews (UserId, SalonId, CustomerName, SalonName, Rating, Comment, ReviewDate, Status) " +
+                               "VALUES (@uid, @sid, @cname, @sname, @rating, @comment, GETDATE(), @status)";
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@uid", userId.HasValue && userId.Value > 0 ? (object)userId.Value : DBNull.Value);
+                    cmd.Parameters.AddWithValue("@sid", salonId.HasValue && salonId.Value > 0 ? (object)salonId.Value : DBNull.Value);
+                    cmd.Parameters.AddWithValue("@cname", customerName);
+                    cmd.Parameters.AddWithValue("@sname", string.IsNullOrEmpty(salonName) ? (object)DBNull.Value : salonName);
+                    cmd.Parameters.AddWithValue("@rating", rating);
+                    cmd.Parameters.AddWithValue("@comment", comment);
+                    cmd.Parameters.AddWithValue("@status", string.IsNullOrEmpty(status) ? "Approved" : status);
+                    con.Open();
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        public static bool UpdateReviewStatus(int reviewId, string status)
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand("UPDATE Reviews SET Status=@status WHERE ReviewId=@id", con))
+            {
+                cmd.Parameters.AddWithValue("@status", status);
+                cmd.Parameters.AddWithValue("@id", reviewId);
+                con.Open();
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static bool DeleteReview(int reviewId)
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand("DELETE FROM Reviews WHERE ReviewId = @id", con))
+            {
+                cmd.Parameters.AddWithValue("@id", reviewId);
+                con.Open();
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static DataTable SearchReviews(string keyword)
+        {
+            DataTable dt = new DataTable();
+            string query = "SELECT ReviewId, UserId, SalonId, CustomerName, SalonName, Rating, Comment, ReviewDate, Status FROM Reviews " +
+                           "WHERE CustomerName LIKE @kw OR SalonName LIKE @kw OR Comment LIKE @kw ORDER BY ReviewDate DESC";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                cmd.Parameters.AddWithValue("@kw", "%" + keyword + "%");
+                con.Open();
+                new SqlDataAdapter(cmd).Fill(dt);
+            }
+            return dt;
+        }
+
+        public static int GetTotalReviews()
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM Reviews", con))
+            {
+                con.Open();
+                return Convert.ToInt32(cmd.ExecuteScalar());
+            }
+        }
+
+        // ======================== PAYMENTS CRUD ========================
+
+        public static DataTable GetAllPayments()
+        {
+            DataTable dt = new DataTable();
+            string query = "SELECT PaymentId, TransactionId, BookingId, UserId, CustomerName, CustomerEmail, SalonName, ServiceName, Amount, PaymentMethod, PaymentDate, Status FROM Payments ORDER BY PaymentDate DESC";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlDataAdapter da = new SqlDataAdapter(query, con))
+            {
+                da.Fill(dt);
+            }
+            return dt;
+        }
+
+        public static List<PaymentRecord> GetPaymentsList()
+        {
+            var list = new List<PaymentRecord>();
+            DataTable dt = GetAllPayments();
+            string[] avatarCycle = new string[] {
+                "~/Images/admin_icons/avatar_coral.svg",
+                "~/Images/admin_icons/avatar_teal.svg"
+            };
+            int idx = 0;
+            foreach (DataRow row in dt.Rows)
+            {
+                DateTime dtPay = Convert.ToDateTime(row["PaymentDate"]);
+                string status = row["Status"] != DBNull.Value ? row["Status"].ToString() : "Completed";
+                list.Add(new PaymentRecord
+                {
+                    PaymentId = Convert.ToInt32(row["PaymentId"]),
+                    TransactionId = row["TransactionId"].ToString(),
+                    BookingId = row["BookingId"] != DBNull.Value ? Convert.ToInt32(row["BookingId"]) : 0,
+                    UserId = row["UserId"] != DBNull.Value ? Convert.ToInt32(row["UserId"]) : 0,
+                    CustomerName = row["CustomerName"].ToString(),
+                    CustomerEmail = row["CustomerEmail"] != DBNull.Value ? row["CustomerEmail"].ToString() : "",
+                    CustomerAvatar = avatarCycle[idx % avatarCycle.Length],
+                    SalonName = row["SalonName"] != DBNull.Value ? row["SalonName"].ToString() : "Stylio Men's Salon",
+                    ServiceName = row["ServiceName"] != DBNull.Value ? row["ServiceName"].ToString() : "Hair Cut",
+                    Amount = Convert.ToDecimal(row["Amount"]),
+                    PaymentMethod = row["PaymentMethod"] != DBNull.Value ? row["PaymentMethod"].ToString() : "UPI",
+                    PaymentDate = dtPay,
+                    PaymentDateStr = dtPay.ToString("dd MMM-yyyy"),
+                    Status = status
+                });
+                idx++;
+            }
+            return list;
+        }
+
+        public static DataRow GetPaymentById(int paymentId)
+        {
+            DataTable dt = new DataTable();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand("SELECT * FROM Payments WHERE PaymentId = @id", con))
+            {
+                cmd.Parameters.AddWithValue("@id", paymentId);
+                con.Open();
+                new SqlDataAdapter(cmd).Fill(dt);
+            }
+            return dt.Rows.Count > 0 ? dt.Rows[0] : null;
+        }
+
+        public static bool AddPayment(string transactionId, int? bookingId, int? userId, string customerName, string customerEmail, string salonName, string serviceName, decimal amount, string paymentMethod, string status = "Completed")
+        {
+            if (string.IsNullOrEmpty(transactionId))
+            {
+                transactionId = "#TXN-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            }
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = "INSERT INTO Payments (TransactionId, BookingId, UserId, CustomerName, CustomerEmail, SalonName, ServiceName, Amount, PaymentMethod, PaymentDate, Status) " +
+                               "VALUES (@tx, @bid, @uid, @cname, @cemail, @sname, @serv, @amt, @pmethod, GETDATE(), @status)";
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@tx", transactionId);
+                    cmd.Parameters.AddWithValue("@bid", bookingId.HasValue && bookingId.Value > 0 ? (object)bookingId.Value : DBNull.Value);
+                    cmd.Parameters.AddWithValue("@uid", userId.HasValue && userId.Value > 0 ? (object)userId.Value : DBNull.Value);
+                    cmd.Parameters.AddWithValue("@cname", customerName);
+                    cmd.Parameters.AddWithValue("@cemail", string.IsNullOrEmpty(customerEmail) ? (object)DBNull.Value : customerEmail);
+                    cmd.Parameters.AddWithValue("@sname", string.IsNullOrEmpty(salonName) ? (object)DBNull.Value : salonName);
+                    cmd.Parameters.AddWithValue("@serv", string.IsNullOrEmpty(serviceName) ? (object)DBNull.Value : serviceName);
+                    cmd.Parameters.AddWithValue("@amt", amount);
+                    cmd.Parameters.AddWithValue("@pmethod", string.IsNullOrEmpty(paymentMethod) ? "UPI" : paymentMethod);
+                    cmd.Parameters.AddWithValue("@status", string.IsNullOrEmpty(status) ? "Completed" : status);
+                    con.Open();
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        public static bool UpdatePaymentStatus(int paymentId, string status)
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand("UPDATE Payments SET Status=@status WHERE PaymentId=@id", con))
+            {
+                cmd.Parameters.AddWithValue("@status", status);
+                cmd.Parameters.AddWithValue("@id", paymentId);
+                con.Open();
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static bool DeletePayment(int paymentId)
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand("DELETE FROM Payments WHERE PaymentId = @id", con))
+            {
+                cmd.Parameters.AddWithValue("@id", paymentId);
+                con.Open();
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static DataTable SearchPayments(string keyword)
+        {
+            DataTable dt = new DataTable();
+            string query = "SELECT PaymentId, TransactionId, BookingId, UserId, CustomerName, CustomerEmail, SalonName, ServiceName, Amount, PaymentMethod, PaymentDate, Status FROM Payments " +
+                           "WHERE TransactionId LIKE @kw OR CustomerName LIKE @kw OR CustomerEmail LIKE @kw OR SalonName LIKE @kw OR ServiceName LIKE @kw OR PaymentMethod LIKE @kw " +
+                           "ORDER BY PaymentDate DESC";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                cmd.Parameters.AddWithValue("@kw", "%" + keyword + "%");
+                con.Open();
+                new SqlDataAdapter(cmd).Fill(dt);
+            }
+            return dt;
         }
     }
 }

@@ -88,34 +88,7 @@ namespace Stylio_Salon
         protected global::System.Web.UI.WebControls.Label lblStatApprovalsChange;
         protected global::System.Web.UI.WebControls.Label lblRecentBookingsHeading;
         protected global::System.Web.UI.WebControls.Panel pnlRecentBookingsCard;
-        protected global::System.Web.UI.WebControls.Panel pnlBookingRow1;
-        protected global::System.Web.UI.WebControls.Panel pnlAvatar1;
-        protected global::System.Web.UI.WebControls.Image imgAvatar1;
-        protected global::System.Web.UI.WebControls.Label lblBooking1Name;
-        protected global::System.Web.UI.WebControls.Label lblBooking1Salon;
-        protected global::System.Web.UI.WebControls.Label lblBooking1Date;
-        protected global::System.Web.UI.WebControls.Panel pnlStatus1;
-        protected global::System.Web.UI.WebControls.Panel pnlStatus1Badge;
-        protected global::System.Web.UI.WebControls.Label lblStatus1Text;
-        protected global::System.Web.UI.WebControls.Image imgStatus1Check;
-        protected global::System.Web.UI.WebControls.Panel pnlBookingRow2;
-        protected global::System.Web.UI.WebControls.Panel pnlAvatar2;
-        protected global::System.Web.UI.WebControls.Image imgAvatar2;
-        protected global::System.Web.UI.WebControls.Label lblBooking2Name;
-        protected global::System.Web.UI.WebControls.Label lblBooking2Salon;
-        protected global::System.Web.UI.WebControls.Label lblBooking2Date;
-        protected global::System.Web.UI.WebControls.Panel pnlStatus2;
-        protected global::System.Web.UI.WebControls.Panel pnlStatus2Badge;
-        protected global::System.Web.UI.WebControls.Label lblStatus2Text;
-        protected global::System.Web.UI.WebControls.Panel pnlBookingRow3;
-        protected global::System.Web.UI.WebControls.Panel pnlAvatar3;
-        protected global::System.Web.UI.WebControls.Image imgAvatar3;
-        protected global::System.Web.UI.WebControls.Label lblBooking3Name;
-        protected global::System.Web.UI.WebControls.Label lblBooking3Salon;
-        protected global::System.Web.UI.WebControls.Label lblBooking3Date;
-        protected global::System.Web.UI.WebControls.Panel pnlStatus3;
-        protected global::System.Web.UI.WebControls.Panel pnlStatus3Badge;
-        protected global::System.Web.UI.WebControls.Label lblStatus3Text;
-        protected global::System.Web.UI.WebControls.Image imgStatus3Check;
+        protected global::System.Web.UI.WebControls.Repeater rptRecentBookings;
+        protected global::System.Web.UI.WebControls.Panel pnlNoRecentBookings;
     }
 }

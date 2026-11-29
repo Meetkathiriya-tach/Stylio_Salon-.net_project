@@ -159,51 +159,27 @@
 
                     <asp:Panel ID="pnlRecentBookingsCard" runat="server" CssClass="admin-bookings-card">
                         
-                        <%-- Row 1: Viraj Vaja --%>
-                        <asp:Panel ID="pnlBookingRow1" runat="server" CssClass="admin-booking-row">
-                            <asp:Panel ID="pnlAvatar1" runat="server" CssClass="admin-user-avatar">
-                                <asp:Image ID="imgAvatar1" runat="server" ImageUrl="~/Images/admin_icons/avatar_coral.svg" CssClass="admin-avatar-img" AlternateText="Viraj Vaja" />
-                            </asp:Panel>
-                            <asp:Label ID="lblBooking1Name" runat="server" CssClass="admin-booking-name" Text="Viraj Vaja" />
-                            <asp:Label ID="lblBooking1Salon" runat="server" CssClass="admin-booking-salon" Text="Stylio Men's Salon" />
-                            <asp:Label ID="lblBooking1Date" runat="server" CssClass="admin-booking-date" Text="08 Aug-2026" />
-                            <asp:Panel ID="pnlStatus1" runat="server">
-                                <asp:Panel ID="pnlStatus1Badge" runat="server" CssClass="admin-status-badge badge-completed">
-                                    <asp:Label ID="lblStatus1Text" runat="server" Text="Completed" />
-                                    <asp:Image ID="imgStatus1Check" runat="server" ImageUrl="~/Images/admin_icons/check.svg" CssClass="badge-check-icon" AlternateText="✓" />
-                                </asp:Panel>
-                            </asp:Panel>
-                        </asp:Panel>
+                        <asp:Repeater ID="rptRecentBookings" runat="server">
+                            <ItemTemplate>
+                                <div class="admin-booking-row">
+                                    <div class="admin-user-avatar">
+                                        <img src='<%# ResolveUrl(Eval("AvatarUrl").ToString()) %>' class="admin-avatar-img" alt='<%# Eval("CustomerName") %>' />
+                                    </div>
+                                    <span class="admin-booking-name"><%# Eval("CustomerName") %></span>
+                                    <span class="admin-booking-salon"><%# Eval("SalonName") %></span>
+                                    <span class="admin-booking-date"><%# Eval("BookingDateStr") %></span>
+                                    <div>
+                                        <div class='<%# Eval("StatusCssClass") %>'>
+                                            <span><%# Eval("StatusDisplay") %></span>
+                                            <%# Eval("Status").ToString().Equals("Completed", StringComparison.OrdinalIgnoreCase) ? "<img src='" + ResolveUrl("~/Images/admin_icons/check.svg") + "' class='badge-check-icon' alt='✓' />" : "" %>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ItemTemplate>
+                        </asp:Repeater>
 
-                        <%-- Row 2: Khush Patel --%>
-                        <asp:Panel ID="pnlBookingRow2" runat="server" CssClass="admin-booking-row">
-                            <asp:Panel ID="pnlAvatar2" runat="server" CssClass="admin-user-avatar">
-                                <asp:Image ID="imgAvatar2" runat="server" ImageUrl="~/Images/admin_icons/avatar_teal.svg" CssClass="admin-avatar-img" AlternateText="Khush Patel" />
-                            </asp:Panel>
-                            <asp:Label ID="lblBooking2Name" runat="server" CssClass="admin-booking-name" Text="Khush Patel" />
-                            <asp:Label ID="lblBooking2Salon" runat="server" CssClass="admin-booking-salon" Text="The Hair Studio" />
-                            <asp:Label ID="lblBooking2Date" runat="server" CssClass="admin-booking-date" Text="07 Aug-2026" />
-                            <asp:Panel ID="pnlStatus2" runat="server">
-                                <asp:Panel ID="pnlStatus2Badge" runat="server" CssClass="admin-status-badge badge-pending">
-                                    <asp:Label ID="lblStatus2Text" runat="server" Text="Pending" />
-                                </asp:Panel>
-                            </asp:Panel>
-                        </asp:Panel>
-
-                        <%-- Row 3: Meet Patel --%>
-                        <asp:Panel ID="pnlBookingRow3" runat="server" CssClass="admin-booking-row">
-                            <asp:Panel ID="pnlAvatar3" runat="server" CssClass="admin-user-avatar">
-                                <asp:Image ID="imgAvatar3" runat="server" ImageUrl="~/Images/admin_icons/avatar_coral.svg" CssClass="admin-avatar-img" AlternateText="Meet Patel" />
-                            </asp:Panel>
-                            <asp:Label ID="lblBooking3Name" runat="server" CssClass="admin-booking-name" Text="Meet Patel" />
-                            <asp:Label ID="lblBooking3Salon" runat="server" CssClass="admin-booking-salon" Text="The Mea Men Salon" />
-                            <asp:Label ID="lblBooking3Date" runat="server" CssClass="admin-booking-date" Text="06 Aug-2026" />
-                            <asp:Panel ID="pnlStatus3" runat="server">
-                                <asp:Panel ID="pnlStatus3Badge" runat="server" CssClass="admin-status-badge badge-completed">
-                                    <asp:Label ID="lblStatus3Text" runat="server" Text="Completed" />
-                                    <asp:Image ID="imgStatus3Check" runat="server" ImageUrl="~/Images/admin_icons/check.svg" CssClass="badge-check-icon" AlternateText="✓" />
-                                </asp:Panel>
-                            </asp:Panel>
+                        <asp:Panel ID="pnlNoRecentBookings" runat="server" Visible="false" style="padding: 20px; text-align: center; color: #888;">
+                            <p>No recent bookings recorded.</p>
                         </asp:Panel>
 
                     </asp:Panel>

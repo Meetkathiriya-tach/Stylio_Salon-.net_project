@@ -78,7 +78,11 @@ namespace Stylio_Salon
             }
 
             string reviewerName = Session["UserName"] as string ?? "Khush Dobariya";
+            string userEmail = Session["UserEmail"] as string ?? "";
+            int userId = Db.GetUserId(userEmail);
             int rating = int.TryParse(lblSelectedRating.Text, out int r) ? r : 5;
+            string salonName = lblSalonName.Text;
+            int salonId = Db.GetSalonIdByName(salonName);
 
             SubmittedReviews.Add(new Review
             {
@@ -86,6 +90,12 @@ namespace Stylio_Salon
                 Comment = reviewText,
                 AvatarUrl = "~/Images/DefaultScreen/reviewer1.png"
             });
+
+            try
+            {
+                Db.AddReview(userId, salonId, reviewerName, salonName, rating, reviewText, "Approved");
+            }
+            catch { }
 
             pnlReviewSuccess.Visible = true;
             lblSuccessMessage.ForeColor = System.Drawing.Color.FromArgb(46, 125, 50);

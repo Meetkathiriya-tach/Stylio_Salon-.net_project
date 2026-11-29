@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Web;
 using System.Web.UI;
+using System.Web.UI.WebControls;
 
 namespace Stylio_Salon
 {
@@ -28,12 +31,12 @@ namespace Stylio_Salon
                 }
 
                 LoadPaymentStats();
+                BindPayments();
             }
         }
 
         private void LoadPaymentStats()
         {
-            // Load total revenue and users from database
             decimal totalRevenue = Db.GetTotalRevenue();
             int totalUsers = Db.GetTotalUsers();
 
@@ -42,7 +45,35 @@ namespace Stylio_Salon
             lblNewUsersValue.Text = totalUsers.ToString("N0");
         }
 
-        private void ShowReceiptModal(string txnId, string customer, string service, string amount, string method, string date)
+        private void BindPayments()
+        {
+            List<PaymentRecord> payments = Db.GetPaymentsList();
+            string search = txtSearch.Text.Trim();
+            if (!string.IsNullOrEmpty(search))
+            {
+                payments = payments.Where(p =>
+                    (p.CustomerName != null && p.CustomerName.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    (p.TransactionId != null && p.TransactionId.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    (p.ServiceName != null && p.ServiceName.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    (p.PaymentMethod != null && p.PaymentMethod.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                ).ToList();
+            }
+
+            if (payments.Count == 0)
+            {
+                rptPayments.Visible = false;
+                pnlNoPayments.Visible = true;
+            }
+            else
+            {
+                rptPayments.Visible = true;
+                pnlNoPayments.Visible = false;
+                rptPayments.DataSource = payments;
+                rptPayments.DataBind();
+            }
+        }
+
+        private void ShowReceiptModal(string txnId, string customer, string service, string amount, string method, string date, string status)
         {
             lblModalTitle.Text = "Payment Receipt - " + customer;
             lblValTxnId.Text = txnId;
@@ -51,88 +82,63 @@ namespace Stylio_Salon
             lblValAmount.Text = amount;
             lblValMethod.Text = method;
             lblValDate.Text = date;
-            lblValStatus.Text = "Completed ✔";
+            lblValStatus.Text = (status ?? "Completed") + " \u2714";
             pnlPaymentDetailsModal.Visible = true;
         }
 
-        protected void btnDetails1_Click(object sender, EventArgs e)
+        protected void rptPayments_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
-            ShowReceiptModal("#TXN-20260808-01", lblCustName1.Text, lblService1.Text, lblAmount1.Text, lblMethod1.Text, lblDate1.Text);
+            int paymentId;
+            if (e.CommandArgument != null && int.TryParse(e.CommandArgument.ToString(), out paymentId))
+            {
+                DataRow r = Db.GetPaymentById(paymentId);
+                if (e.CommandName == "ViewReceipt" && r != null)
+                {
+                    string customer = r["CustomerName"].ToString();
+                    string txn = r["TransactionId"].ToString();
+                    string service = r["ServiceName"] != DBNull.Value ? r["ServiceName"].ToString() : "Hair Cut";
+                    string amount = "₹" + Convert.ToDecimal(r["Amount"]).ToString("N0");
+                    string method = r["PaymentMethod"].ToString();
+                    string date = Convert.ToDateTime(r["PaymentDate"]).ToString("dd MMM, yyyy");
+                    string status = r["Status"].ToString();
+                    ShowReceiptModal(txn, customer, service, amount, method, date, status);
+                }
+                else if (e.CommandName == "PrintReceipt" && r != null)
+                {
+                    string customer = r["CustomerName"].ToString();
+                    string txn = r["TransactionId"].ToString();
+                    string service = r["ServiceName"] != DBNull.Value ? r["ServiceName"].ToString() : "Hair Cut";
+                    string amount = "₹" + Convert.ToDecimal(r["Amount"]).ToString("N0");
+                    string method = r["PaymentMethod"].ToString();
+                    string date = Convert.ToDateTime(r["PaymentDate"]).ToString("dd MMM, yyyy");
+                    string status = r["Status"].ToString();
+                    ShowReceiptModal(txn, customer, service, amount, method, date, status);
+                    ClientScript.RegisterStartupScript(this.GetType(), "PrintReceipt", "window.print();", true);
+                }
+                else if (e.CommandName == "MarkCompleted")
+                {
+                    Db.UpdatePaymentStatus(paymentId, "Completed");
+                    ShowAlert("Payment marked as Completed.");
+                    BindPayments();
+                }
+                else if (e.CommandName == "DeletePayment")
+                {
+                    Db.DeletePayment(paymentId);
+                    ShowAlert("Payment deleted from database.");
+                    LoadPaymentStats();
+                    BindPayments();
+                }
+            }
         }
 
-        protected void btnDetails2_Click(object sender, EventArgs e)
+        protected void btnCloseDetails_Click(object sender, EventArgs e)
         {
-            ShowReceiptModal("#TXN-20260809-02", lblCustName2.Text, lblService2.Text, lblAmount2.Text, lblMethod2.Text, lblDate2.Text);
+            pnlPaymentDetailsModal.Visible = false;
         }
 
-        protected void btnDetails3_Click(object sender, EventArgs e)
+        protected void btnPrintReceipt_Click(object sender, EventArgs e)
         {
-            ShowReceiptModal("#TXN-20260809-03", lblCustName3.Text, lblService3.Text, lblAmount3.Text, lblMethod3.Text, lblDate3.Text);
-        }
-
-        protected void btnDetails4_Click(object sender, EventArgs e)
-        {
-            ShowReceiptModal("#TXN-20260807-04", lblCustName4.Text, lblService4.Text, lblAmount4.Text, lblMethod4.Text, lblDate4.Text);
-        }
-
-        protected void btnDetails5_Click(object sender, EventArgs e)
-        {
-            ShowReceiptModal("#TXN-20260812-05", lblCustName5.Text, lblService5.Text, lblAmount5.Text, lblMethod5.Text, lblDate5.Text);
-        }
-
-        protected void btnPrint1_Click(object sender, EventArgs e)
-        {
-            ShowReceiptModal("#TXN-20260808-01", lblCustName1.Text, lblService1.Text, lblAmount1.Text, lblMethod1.Text, lblDate1.Text);
-            ClientScript.RegisterStartupScript(this.GetType(), "PrintReceipt", "window.print();", true);
-        }
-
-        protected void btnPrint2_Click(object sender, EventArgs e)
-        {
-            ShowReceiptModal("#TXN-20260809-02", lblCustName2.Text, lblService2.Text, lblAmount2.Text, lblMethod2.Text, lblDate2.Text);
-            ClientScript.RegisterStartupScript(this.GetType(), "PrintReceipt", "window.print();", true);
-        }
-
-        protected void btnPrint3_Click(object sender, EventArgs e)
-        {
-            ShowReceiptModal("#TXN-20260809-03", lblCustName3.Text, lblService3.Text, lblAmount3.Text, lblMethod3.Text, lblDate3.Text);
-            ClientScript.RegisterStartupScript(this.GetType(), "PrintReceipt", "window.print();", true);
-        }
-
-        protected void btnPrint4_Click(object sender, EventArgs e)
-        {
-            ShowReceiptModal("#TXN-20260807-04", lblCustName4.Text, lblService4.Text, lblAmount4.Text, lblMethod4.Text, lblDate4.Text);
-            ClientScript.RegisterStartupScript(this.GetType(), "PrintReceipt", "window.print();", true);
-        }
-
-        protected void btnPrint5_Click(object sender, EventArgs e)
-        {
-            ShowReceiptModal("#TXN-20260812-05", lblCustName5.Text, lblService5.Text, lblAmount5.Text, lblMethod5.Text, lblDate5.Text);
-            ClientScript.RegisterStartupScript(this.GetType(), "PrintReceipt", "window.print();", true);
-        }
-
-        protected void btnComplete1_Click(object sender, EventArgs e)
-        {
-            ShowAlert("Payment of " + lblAmount1.Text + " for " + lblCustName1.Text + " marked as Completed successfully.");
-        }
-
-        protected void btnComplete2_Click(object sender, EventArgs e)
-        {
-            ShowAlert("Payment of " + lblAmount2.Text + " for " + lblCustName2.Text + " marked as Completed successfully.");
-        }
-
-        protected void btnComplete3_Click(object sender, EventArgs e)
-        {
-            ShowAlert("Payment of " + lblAmount3.Text + " for " + lblCustName3.Text + " marked as Completed successfully.");
-        }
-
-        protected void btnComplete4_Click(object sender, EventArgs e)
-        {
-            ShowAlert("Payment of " + lblAmount4.Text + " for " + lblCustName4.Text + " marked as Completed successfully.");
-        }
-
-        protected void btnComplete5_Click(object sender, EventArgs e)
-        {
-            ShowAlert("Payment of " + lblAmount5.Text + " for " + lblCustName5.Text + " marked as Completed successfully.");
+            ClientScript.RegisterStartupScript(this.GetType(), "PrintReceiptModal", "window.print();", true);
         }
 
         private void ShowAlert(string msg)
@@ -144,11 +150,6 @@ namespace Stylio_Salon
         protected void btnCloseAlert_Click(object sender, EventArgs e)
         {
             pnlAlertBanner.Visible = false;
-        }
-
-        protected void btnCloseDetails_Click(object sender, EventArgs e)
-        {
-            pnlPaymentDetailsModal.Visible = false;
         }
 
         protected void btnNavLogout_Click(object sender, EventArgs e)

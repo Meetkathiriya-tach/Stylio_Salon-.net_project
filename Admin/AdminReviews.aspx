@@ -111,132 +111,45 @@
                     <%-- Reviews List Card --%>
                     <asp:Panel ID="pnlReviewsCard" runat="server" CssClass="admin-reviews-card">
                         
-                        <%-- Review 1: Viraj Vaja --%>
-                        <asp:Panel ID="pnlReviewRow1" runat="server" CssClass="admin-review-row">
-                            <asp:Panel ID="pnlReviewUser1" runat="server" CssClass="admin-review-user-box">
-                                <asp:Image ID="imgAvatar1" runat="server" ImageUrl="~/Images/admin_icons/avatar_coral.svg" CssClass="admin-review-avatar" AlternateText="Viraj Vaja" />
-                                <asp:Panel ID="pnlUserInfo1" runat="server" CssClass="admin-review-user-info">
-                                    <asp:Label ID="lblUserName1" runat="server" CssClass="admin-review-user-name" Text="Viraj Vaja" />
-                                    <asp:Label ID="lblSalonName1" runat="server" CssClass="admin-review-salon-name" Text="The Hair Studio" />
-                                </asp:Panel>
-                            </asp:Panel>
-                            <asp:Panel ID="pnlReviewComment1" runat="server" CssClass="admin-review-comment-box">
-                                <asp:Panel ID="pnlStars1" runat="server" CssClass="admin-review-stars-row">
-                                    <asp:Image ID="imgStar1_1" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar1_2" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar1_3" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar1_4" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar1_5" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Label ID="lblScore1" runat="server" CssClass="admin-review-score" Text="5.0" />
-                                </asp:Panel>
-                                <asp:Label ID="lblText1" runat="server" CssClass="admin-review-text" Text="Great Experience! Very Professional! Staff and Clean Enviernment." />
-                            </asp:Panel>
-                            <asp:Label ID="lblDate1" runat="server" CssClass="admin-review-date" Text="08 Aug-2026" />
-                            <asp:Panel ID="pnlStatus1" runat="server">
-                                <asp:Label ID="lblStatus1" runat="server" CssClass="admin-status-approved" Text="Approved" />
-                            </asp:Panel>
-                        </asp:Panel>
+                        <asp:Repeater ID="rptReviews" runat="server" OnItemCommand="rptReviews_ItemCommand">
+                            <ItemTemplate>
+                                <div class="admin-review-row">
+                                    <div class="admin-review-user-box">
+                                        <img src='<%# ResolveUrl(Eval("AvatarUrl").ToString()) %>' class="admin-review-avatar" alt='<%# Eval("CustomerName") %>' />
+                                        <div class="admin-review-user-info">
+                                            <span class="admin-review-user-name"><%# Eval("CustomerName") %></span>
+                                            <span class="admin-review-salon-name"><%# Eval("SalonName") %></span>
+                                        </div>
+                                    </div>
+                                    <div class="admin-review-comment-box">
+                                        <div class="admin-review-stars-row">
+                                            <img src='<%= ResolveUrl("~/Images/admin_icons/star.svg") %>' class="admin-review-star-img" alt="★" />
+                                            <img src='<%= ResolveUrl("~/Images/admin_icons/star.svg") %>' class="admin-review-star-img" alt="★" />
+                                            <img src='<%= ResolveUrl("~/Images/admin_icons/star.svg") %>' class="admin-review-star-img" alt="★" />
+                                            <img src='<%= ResolveUrl("~/Images/admin_icons/star.svg") %>' class="admin-review-star-img" alt="★" />
+                                            <img src='<%= ResolveUrl("~/Images/admin_icons/star.svg") %>' class="admin-review-star-img" alt="★" />
+                                            <span class="admin-review-score"><%# Eval("ScoreDisplay") %></span>
+                                        </div>
+                                        <span class="admin-review-text"><%# Eval("Comment") %></span>
+                                    </div>
+                                    <span class="admin-review-date"><%# Eval("ReviewDateStr") %></span>
+                                    <div>
+                                        <span class='<%# Eval("StatusCssClass") %>'><%# Eval("StatusDisplay") %></span>
+                                    </div>
+                                    <div style="display: flex; gap: 6px; align-items: center;">
+                                        <asp:LinkButton ID="btnApprove" runat="server" CommandName="Approve" CommandArgument='<%# Eval("ReviewId") %>' Visible='<%# !Eval("Status").ToString().Equals("Approved", StringComparison.OrdinalIgnoreCase) %>' style="color: #2e7d32; background: #e8f5e9; border-radius: 4px; padding: 4px 8px; text-decoration: none; font-size: 12px; font-weight: bold; cursor: pointer;">
+                                            Approve
+                                        </asp:LinkButton>
+                                        <asp:LinkButton ID="btnDelete" runat="server" CommandName="Delete" CommandArgument='<%# Eval("ReviewId") %>' OnClientClick='<%# "return confirm(\"Are you sure you want to delete this review by " + Eval("CustomerName") + "?\");" %>' style="color: #d32f2f; background: #ffebee; border-radius: 4px; padding: 4px 8px; text-decoration: none; font-size: 12px; font-weight: bold; cursor: pointer;">
+                                            Delete
+                                        </asp:LinkButton>
+                                    </div>
+                                </div>
+                            </ItemTemplate>
+                        </asp:Repeater>
 
-                        <%-- Review 2: Khush Patel --%>
-                        <asp:Panel ID="pnlReviewRow2" runat="server" CssClass="admin-review-row">
-                            <asp:Panel ID="pnlReviewUser2" runat="server" CssClass="admin-review-user-box">
-                                <asp:Image ID="imgAvatar2" runat="server" ImageUrl="~/Images/admin_icons/avatar_teal.svg" CssClass="admin-review-avatar" AlternateText="Khush Patel" />
-                                <asp:Panel ID="pnlUserInfo2" runat="server" CssClass="admin-review-user-info">
-                                    <asp:Label ID="lblUserName2" runat="server" CssClass="admin-review-user-name" Text="Khush Patel" />
-                                    <asp:Label ID="lblSalonName2" runat="server" CssClass="admin-review-salon-name" Text="The Hair Studio" />
-                                </asp:Panel>
-                            </asp:Panel>
-                            <asp:Panel ID="pnlReviewComment2" runat="server" CssClass="admin-review-comment-box">
-                                <asp:Panel ID="pnlStars2" runat="server" CssClass="admin-review-stars-row">
-                                    <asp:Image ID="imgStar2_1" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar2_2" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar2_3" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar2_4" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar2_5" runat="server" ImageUrl="~/Images/admin_icons/star_half.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Label ID="lblScore2" runat="server" CssClass="admin-review-score" Text="4.5" />
-                                </asp:Panel>
-                                <asp:Label ID="lblText2" runat="server" CssClass="admin-review-text" Text="Loved The Haircut and Service, Highly Recommended!" />
-                            </asp:Panel>
-                            <asp:Label ID="lblDate2" runat="server" CssClass="admin-review-date" Text="07 Aug-2026" />
-                            <asp:Panel ID="pnlStatus2" runat="server">
-                                <asp:Label ID="lblStatus2" runat="server" CssClass="admin-status-approved" Text="Approved" />
-                            </asp:Panel>
-                        </asp:Panel>
-
-                        <%-- Review 3: Meet Patel --%>
-                        <asp:Panel ID="pnlReviewRow3" runat="server" CssClass="admin-review-row">
-                            <asp:Panel ID="pnlReviewUser3" runat="server" CssClass="admin-review-user-box">
-                                <asp:Image ID="imgAvatar3" runat="server" ImageUrl="~/Images/admin_icons/avatar_coral.svg" CssClass="admin-review-avatar" AlternateText="Meet Patel" />
-                                <asp:Panel ID="pnlUserInfo3" runat="server" CssClass="admin-review-user-info">
-                                    <asp:Label ID="lblUserName3" runat="server" CssClass="admin-review-user-name" Text="Meet Patel" />
-                                    <asp:Label ID="lblSalonName3" runat="server" CssClass="admin-review-salon-name" Text="Stylio Men's Salon" />
-                                </asp:Panel>
-                            </asp:Panel>
-                            <asp:Panel ID="pnlReviewComment3" runat="server" CssClass="admin-review-comment-box">
-                                <asp:Panel ID="pnlStars3" runat="server" CssClass="admin-review-stars-row">
-                                    <asp:Image ID="imgStar3_1" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar3_2" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar3_3" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar3_4" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Label ID="lblScore3" runat="server" CssClass="admin-review-score" Text="4.0" />
-                                </asp:Panel>
-                                <asp:Label ID="lblText3" runat="server" CssClass="admin-review-text" Text="Best Salon in Town! Will visit Again." />
-                            </asp:Panel>
-                            <asp:Label ID="lblDate3" runat="server" CssClass="admin-review-date" Text="06 Aug-2026" />
-                            <asp:Panel ID="pnlStatus3" runat="server">
-                                <asp:Label ID="lblStatus3" runat="server" CssClass="admin-status-approved" Text="Approved" />
-                            </asp:Panel>
-                        </asp:Panel>
-
-                        <%-- Review 4: Dev Patel --%>
-                        <asp:Panel ID="pnlReviewRow4" runat="server" CssClass="admin-review-row">
-                            <asp:Panel ID="pnlReviewUser4" runat="server" CssClass="admin-review-user-box">
-                                <asp:Image ID="imgAvatar4" runat="server" ImageUrl="~/Images/admin_icons/avatar_teal.svg" CssClass="admin-review-avatar" AlternateText="Dev Patel" />
-                                <asp:Panel ID="pnlUserInfo4" runat="server" CssClass="admin-review-user-info">
-                                    <asp:Label ID="lblUserName4" runat="server" CssClass="admin-review-user-name" Text="Dev Patel" />
-                                    <asp:Label ID="lblSalonName4" runat="server" CssClass="admin-review-salon-name" Text="Stylio Men's Salon" />
-                                </asp:Panel>
-                            </asp:Panel>
-                            <asp:Panel ID="pnlReviewComment4" runat="server" CssClass="admin-review-comment-box">
-                                <asp:Panel ID="pnlStars4" runat="server" CssClass="admin-review-stars-row">
-                                    <asp:Image ID="imgStar4_1" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar4_2" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar4_3" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar4_4" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Label ID="lblScore4" runat="server" CssClass="admin-review-score" Text="4.0" />
-                                </asp:Panel>
-                                <asp:Label ID="lblText4" runat="server" CssClass="admin-review-text" Text="Amazing service! Highly recommended! Clean environment and very professional staff." />
-                            </asp:Panel>
-                            <asp:Label ID="lblDate4" runat="server" CssClass="admin-review-date" Text="05 Aug-2026" />
-                            <asp:Panel ID="pnlStatus4" runat="server">
-                                <asp:Label ID="lblStatus4" runat="server" CssClass="admin-status-approved" Text="Approved" />
-                            </asp:Panel>
-                        </asp:Panel>
-
-                        <%-- Review 5: Om Patel --%>
-                        <asp:Panel ID="pnlReviewRow5" runat="server" CssClass="admin-review-row">
-                            <asp:Panel ID="pnlReviewUser5" runat="server" CssClass="admin-review-user-box">
-                                <asp:Image ID="imgAvatar5" runat="server" ImageUrl="~/Images/admin_icons/avatar_coral.svg" CssClass="admin-review-avatar" AlternateText="Om Patel" />
-                                <asp:Panel ID="pnlUserInfo5" runat="server" CssClass="admin-review-user-info">
-                                    <asp:Label ID="lblUserName5" runat="server" CssClass="admin-review-user-name" Text="Om Patel" />
-                                    <asp:Label ID="lblSalonName5" runat="server" CssClass="admin-review-salon-name" Text="The Mae Man Salon" />
-                                </asp:Panel>
-                            </asp:Panel>
-                            <asp:Panel ID="pnlReviewComment5" runat="server" CssClass="admin-review-comment-box">
-                                <asp:Panel ID="pnlStars5" runat="server" CssClass="admin-review-stars-row">
-                                    <asp:Image ID="imgStar5_1" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar5_2" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar5_3" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar5_4" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Image ID="imgStar5_5" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Label ID="lblScore5" runat="server" CssClass="admin-review-score" Text="5.0" />
-                                </asp:Panel>
-                                <asp:Label ID="lblText5" runat="server" CssClass="admin-review-text" Text="Excellent service! Very satisfied. Will visit again!" />
-                            </asp:Panel>
-                            <asp:Label ID="lblDate5" runat="server" CssClass="admin-review-date" Text="04 Aug-2026" />
-                            <asp:Panel ID="pnlStatus5" runat="server">
-                                <asp:Label ID="lblStatus5" runat="server" CssClass="admin-status-approved" Text="Approved" />
-                            </asp:Panel>
+                        <asp:Panel ID="pnlNoReviews" runat="server" Visible="false" style="padding: 30px; text-align: center; color: #888;">
+                            <p style="font-size: 15px;">No reviews found.</p>
                         </asp:Panel>
 
                         <%-- Pagination Bar --%>

@@ -185,159 +185,46 @@
                             <asp:Label ID="lblColAction" runat="server" Text="" />
                         </asp:Panel>
 
-                        <%-- Row 1: Viraj Vaja --%>
-                        <asp:Panel ID="pnlPaymentRow1" runat="server" CssClass="admin-payment-row">
-                            <asp:Panel ID="pnlCustomer1" runat="server" CssClass="admin-payment-customer">
-                                <asp:Image ID="imgCustAvatar1" runat="server" ImageUrl="~/Images/admin_icons/avatar_coral.svg" CssClass="admin-payment-avatar" AlternateText="Viraj Vaja" />
-                                <asp:Label ID="lblCustName1" runat="server" CssClass="admin-payment-customer-name" Text="Viraj Vaja" />
-                            </asp:Panel>
-                            <asp:Label ID="lblAmount1" runat="server" CssClass="admin-payment-amount" Text="&#8377;500" />
-                            <asp:Label ID="lblService1" runat="server" CssClass="admin-payment-service" Text="Hair Cut" />
-                            <asp:Panel ID="pnlMethod1" runat="server" CssClass="admin-payment-method-box">
-                                <asp:Image ID="imgMethod1" runat="server" ImageUrl="~/Images/admin_icons/wallet_card.svg" CssClass="admin-payment-method-icon" AlternateText="Cash" />
-                                <asp:Label ID="lblMethod1" runat="server" CssClass="admin-payment-method-text" Text="Cash" />
-                            </asp:Panel>
-                            <asp:Label ID="lblDate1" runat="server" CssClass="admin-payment-date" Text="8 Aug, 2026" />
-                            <asp:Panel ID="pnlMoreWrapper1" runat="server" CssClass="admin-more-menu-container">
-                                <asp:LinkButton ID="btnMore1" runat="server" CssClass="admin-more-dots-btn" OnClientClick="togglePaymentMenu('pnlMenu1', event); return false;" ToolTip="Options">
-                                    <asp:Image ID="imgDots1" runat="server" ImageUrl="~/Images/admin_icons/more_vert.svg" AlternateText="⋮" />
-                                </asp:LinkButton>
-                                <asp:Panel ID="pnlMenu1" runat="server" ClientIDMode="Static" CssClass="admin-salon-dropdown-menu" style="display: none; min-width: 160px; right: 0;">
-                                    <asp:LinkButton ID="btnDetails1" runat="server" CssClass="admin-dropdown-action" OnClick="btnDetails1_Click">
-                                        <asp:Label ID="lblDetText1" runat="server" Text="View Receipt" />
-                                    </asp:LinkButton>
-                                    <asp:LinkButton ID="btnPrint1" runat="server" CssClass="admin-dropdown-action" OnClick="btnPrint1_Click">
-                                        <asp:Label ID="lblPrintText1" runat="server" Text="Print Receipt" />
-                                    </asp:LinkButton>
-                                    <asp:LinkButton ID="btnComplete1" runat="server" CssClass="admin-dropdown-action" OnClick="btnComplete1_Click">
-                                        <asp:Label ID="lblCompleteText1" runat="server" Text="Mark Completed" />
-                                    </asp:LinkButton>
-                                </asp:Panel>
-                            </asp:Panel>
-                        </asp:Panel>
+                        <%-- Payments Repeater --%>
+                        <asp:Repeater ID="rptPayments" runat="server" OnItemCommand="rptPayments_ItemCommand">
+                            <ItemTemplate>
+                                <div class="admin-payment-row">
+                                    <div class="admin-payment-customer">
+                                        <img src='<%# ResolveUrl(Eval("CustomerAvatar").ToString()) %>' class="admin-payment-avatar" alt='<%# Eval("CustomerName") %>' />
+                                        <span class="admin-payment-customer-name"><%# Eval("CustomerName") %></span>
+                                    </div>
+                                    <span class="admin-payment-amount"><%# Eval("AmountDisplay") %></span>
+                                    <span class="admin-payment-service"><%# Eval("ServiceName") %></span>
+                                    <div class="admin-payment-method-box">
+                                        <img src='<%= ResolveUrl("~/Images/admin_icons/wallet_card.svg") %>' class="admin-payment-method-icon" alt="Method" />
+                                        <span class="admin-payment-method-text"><%# Eval("PaymentMethod") %></span>
+                                    </div>
+                                    <span class="admin-payment-date"><%# Eval("PaymentDateStr") %></span>
+                                    <div class="admin-more-menu-container">
+                                        <button type="button" class="admin-more-dots-btn" onclick='togglePaymentMenu("<%# "pay_menu_" + Eval("PaymentId") %>", event); return false;' title="Options">
+                                            <img src='<%= ResolveUrl("~/Images/admin_icons/more_vert.svg") %>' alt="⋮" />
+                                        </button>
+                                        <div id='<%# "pay_menu_" + Eval("PaymentId") %>' class="admin-salon-dropdown-menu" style="display: none; min-width: 160px; right: 0;">
+                                            <asp:LinkButton ID="btnDetails" runat="server" CssClass="admin-dropdown-action" CommandName="ViewReceipt" CommandArgument='<%# Eval("PaymentId") %>'>
+                                                <span>View Receipt</span>
+                                            </asp:LinkButton>
+                                            <asp:LinkButton ID="btnPrint" runat="server" CssClass="admin-dropdown-action" CommandName="PrintReceipt" CommandArgument='<%# Eval("PaymentId") %>'>
+                                                <span>Print Receipt</span>
+                                            </asp:LinkButton>
+                                            <asp:LinkButton ID="btnComplete" runat="server" CssClass="admin-dropdown-action" CommandName="MarkCompleted" CommandArgument='<%# Eval("PaymentId") %>'>
+                                                <span>Mark Completed</span>
+                                            </asp:LinkButton>
+                                            <asp:LinkButton ID="btnDeletePay" runat="server" CssClass="admin-dropdown-action admin-action-remove" CommandName="DeletePayment" CommandArgument='<%# Eval("PaymentId") %>' OnClientClick='<%# "return confirm(\"Are you sure you want to delete payment " + Eval("TransactionId") + "?\");" %>'>
+                                                <span>Delete</span>
+                                            </asp:LinkButton>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ItemTemplate>
+                        </asp:Repeater>
 
-                        <%-- Row 2: Khush Patel --%>
-                        <asp:Panel ID="pnlPaymentRow2" runat="server" CssClass="admin-payment-row">
-                            <asp:Panel ID="pnlCustomer2" runat="server" CssClass="admin-payment-customer">
-                                <asp:Image ID="imgCustAvatar2" runat="server" ImageUrl="~/Images/admin_icons/avatar_teal.svg" CssClass="admin-payment-avatar" AlternateText="Khush Patel" />
-                                <asp:Label ID="lblCustName2" runat="server" CssClass="admin-payment-customer-name" Text="Khush Patel" />
-                            </asp:Panel>
-                            <asp:Label ID="lblAmount2" runat="server" CssClass="admin-payment-amount" Text="&#8377;200" />
-                            <asp:Label ID="lblService2" runat="server" CssClass="admin-payment-service" Text="Beard Trim" />
-                            <asp:Panel ID="pnlMethod2" runat="server" CssClass="admin-payment-method-box">
-                                <asp:Image ID="imgMethod2" runat="server" ImageUrl="~/Images/admin_icons/wallet_card.svg" CssClass="admin-payment-method-icon" AlternateText="Cash" />
-                                <asp:Label ID="lblMethod2" runat="server" CssClass="admin-payment-method-text" Text="Cash" />
-                            </asp:Panel>
-                            <asp:Label ID="lblDate2" runat="server" CssClass="admin-payment-date" Text="9 Aug, 2026" />
-                            <asp:Panel ID="pnlMoreWrapper2" runat="server" CssClass="admin-more-menu-container">
-                                <asp:LinkButton ID="btnMore2" runat="server" CssClass="admin-more-dots-btn" OnClientClick="togglePaymentMenu('pnlMenu2', event); return false;" ToolTip="Options">
-                                    <asp:Image ID="imgDots2" runat="server" ImageUrl="~/Images/admin_icons/more_vert.svg" AlternateText="⋮" />
-                                </asp:LinkButton>
-                                <asp:Panel ID="pnlMenu2" runat="server" ClientIDMode="Static" CssClass="admin-salon-dropdown-menu" style="display: none; min-width: 160px; right: 0;">
-                                    <asp:LinkButton ID="btnDetails2" runat="server" CssClass="admin-dropdown-action" OnClick="btnDetails2_Click">
-                                        <asp:Label ID="lblDetText2" runat="server" Text="View Receipt" />
-                                    </asp:LinkButton>
-                                    <asp:LinkButton ID="btnPrint2" runat="server" CssClass="admin-dropdown-action" OnClick="btnPrint2_Click">
-                                        <asp:Label ID="lblPrintText2" runat="server" Text="Print Receipt" />
-                                    </asp:LinkButton>
-                                    <asp:LinkButton ID="btnComplete2" runat="server" CssClass="admin-dropdown-action" OnClick="btnComplete2_Click">
-                                        <asp:Label ID="lblCompleteText2" runat="server" Text="Mark Completed" />
-                                    </asp:LinkButton>
-                                </asp:Panel>
-                            </asp:Panel>
-                        </asp:Panel>
-
-                        <%-- Row 3: Meet Patel --%>
-                        <asp:Panel ID="pnlPaymentRow3" runat="server" CssClass="admin-payment-row">
-                            <asp:Panel ID="pnlCustomer3" runat="server" CssClass="admin-payment-customer">
-                                <asp:Image ID="imgCustAvatar3" runat="server" ImageUrl="~/Images/admin_icons/avatar_coral.svg" CssClass="admin-payment-avatar" AlternateText="Meet Patel" />
-                                <asp:Label ID="lblCustName3" runat="server" CssClass="admin-payment-customer-name" Text="Meet Patel" />
-                            </asp:Panel>
-                            <asp:Label ID="lblAmount3" runat="server" CssClass="admin-payment-amount" Text="&#8377;800" />
-                            <asp:Label ID="lblService3" runat="server" CssClass="admin-payment-service" Text="Hair Color" />
-                            <asp:Panel ID="pnlMethod3" runat="server" CssClass="admin-payment-method-box">
-                                <asp:Image ID="imgMethod3" runat="server" ImageUrl="~/Images/admin_icons/wallet_card.svg" CssClass="admin-payment-method-icon" AlternateText="Cash" />
-                                <asp:Label ID="lblMethod3" runat="server" CssClass="admin-payment-method-text" Text="Cash" />
-                            </asp:Panel>
-                            <asp:Label ID="lblDate3" runat="server" CssClass="admin-payment-date" Text="9 Aug, 2026" />
-                            <asp:Panel ID="pnlMoreWrapper3" runat="server" CssClass="admin-more-menu-container">
-                                <asp:LinkButton ID="btnMore3" runat="server" CssClass="admin-more-dots-btn" OnClientClick="togglePaymentMenu('pnlMenu3', event); return false;" ToolTip="Options">
-                                    <asp:Image ID="imgDots3" runat="server" ImageUrl="~/Images/admin_icons/more_vert.svg" AlternateText="⋮" />
-                                </asp:LinkButton>
-                                <asp:Panel ID="pnlMenu3" runat="server" ClientIDMode="Static" CssClass="admin-salon-dropdown-menu" style="display: none; min-width: 160px; right: 0;">
-                                    <asp:LinkButton ID="btnDetails3" runat="server" CssClass="admin-dropdown-action" OnClick="btnDetails3_Click">
-                                        <asp:Label ID="lblDetText3" runat="server" Text="View Receipt" />
-                                    </asp:LinkButton>
-                                    <asp:LinkButton ID="btnPrint3" runat="server" CssClass="admin-dropdown-action" OnClick="btnPrint3_Click">
-                                        <asp:Label ID="lblPrintText3" runat="server" Text="Print Receipt" />
-                                    </asp:LinkButton>
-                                    <asp:LinkButton ID="btnComplete3" runat="server" CssClass="admin-dropdown-action" OnClick="btnComplete3_Click">
-                                        <asp:Label ID="lblCompleteText3" runat="server" Text="Mark Completed" />
-                                    </asp:LinkButton>
-                                </asp:Panel>
-                            </asp:Panel>
-                        </asp:Panel>
-
-                        <%-- Row 4: Keval Patel --%>
-                        <asp:Panel ID="pnlPaymentRow4" runat="server" CssClass="admin-payment-row">
-                            <asp:Panel ID="pnlCustomer4" runat="server" CssClass="admin-payment-customer">
-                                <asp:Image ID="imgCustAvatar4" runat="server" ImageUrl="~/Images/admin_icons/avatar_teal.svg" CssClass="admin-payment-avatar" AlternateText="Keval Patel" />
-                                <asp:Label ID="lblCustName4" runat="server" CssClass="admin-payment-customer-name" Text="Keval Patel" />
-                            </asp:Panel>
-                            <asp:Label ID="lblAmount4" runat="server" CssClass="admin-payment-amount" Text="&#8377;1200" />
-                            <asp:Label ID="lblService4" runat="server" CssClass="admin-payment-service" Text="Facial" />
-                            <asp:Panel ID="pnlMethod4" runat="server" CssClass="admin-payment-method-box">
-                                <asp:Image ID="imgMethod4" runat="server" ImageUrl="~/Images/admin_icons/wallet_card.svg" CssClass="admin-payment-method-icon" AlternateText="Cash" />
-                                <asp:Label ID="lblMethod4" runat="server" CssClass="admin-payment-method-text" Text="Cash" />
-                            </asp:Panel>
-                            <asp:Label ID="lblDate4" runat="server" CssClass="admin-payment-date" Text="7 Aug, 2026" />
-                            <asp:Panel ID="pnlMoreWrapper4" runat="server" CssClass="admin-more-menu-container">
-                                <asp:LinkButton ID="btnMore4" runat="server" CssClass="admin-more-dots-btn" OnClientClick="togglePaymentMenu('pnlMenu4', event); return false;" ToolTip="Options">
-                                    <asp:Image ID="imgDots4" runat="server" ImageUrl="~/Images/admin_icons/more_vert.svg" AlternateText="⋮" />
-                                </asp:LinkButton>
-                                <asp:Panel ID="pnlMenu4" runat="server" ClientIDMode="Static" CssClass="admin-salon-dropdown-menu" style="display: none; min-width: 160px; right: 0;">
-                                    <asp:LinkButton ID="btnDetails4" runat="server" CssClass="admin-dropdown-action" OnClick="btnDetails4_Click">
-                                        <asp:Label ID="lblDetText4" runat="server" Text="View Receipt" />
-                                    </asp:LinkButton>
-                                    <asp:LinkButton ID="btnPrint4" runat="server" CssClass="admin-dropdown-action" OnClick="btnPrint4_Click">
-                                        <asp:Label ID="lblPrintText4" runat="server" Text="Print Receipt" />
-                                    </asp:LinkButton>
-                                    <asp:LinkButton ID="btnComplete4" runat="server" CssClass="admin-dropdown-action" OnClick="btnComplete4_Click">
-                                        <asp:Label ID="lblCompleteText4" runat="server" Text="Mark Completed" />
-                                    </asp:LinkButton>
-                                </asp:Panel>
-                            </asp:Panel>
-                        </asp:Panel>
-
-                        <%-- Row 5: Om Patel --%>
-                        <asp:Panel ID="pnlPaymentRow5" runat="server" CssClass="admin-payment-row">
-                            <asp:Panel ID="pnlCustomer5" runat="server" CssClass="admin-payment-customer">
-                                <asp:Image ID="imgCustAvatar5" runat="server" ImageUrl="~/Images/admin_icons/avatar_coral.svg" CssClass="admin-payment-avatar" AlternateText="Om Patel" />
-                                <asp:Label ID="lblCustName5" runat="server" CssClass="admin-payment-customer-name" Text="Om Patel" />
-                            </asp:Panel>
-                            <asp:Label ID="lblAmount5" runat="server" CssClass="admin-payment-amount" Text="&#8377;1000" />
-                            <asp:Label ID="lblService5" runat="server" CssClass="admin-payment-service" Text="Hair Spa" />
-                            <asp:Panel ID="pnlMethod5" runat="server" CssClass="admin-payment-method-box">
-                                <asp:Image ID="imgMethod5" runat="server" ImageUrl="~/Images/admin_icons/wallet_card.svg" CssClass="admin-payment-method-icon" AlternateText="Cash" />
-                                <asp:Label ID="lblMethod5" runat="server" CssClass="admin-payment-method-text" Text="Cash" />
-                            </asp:Panel>
-                            <asp:Label ID="lblDate5" runat="server" CssClass="admin-payment-date" Text="12 Aug, 2026" />
-                            <asp:Panel ID="pnlMoreWrapper5" runat="server" CssClass="admin-more-menu-container">
-                                <asp:LinkButton ID="btnMore5" runat="server" CssClass="admin-more-dots-btn" OnClientClick="togglePaymentMenu('pnlMenu5', event); return false;" ToolTip="Options">
-                                    <asp:Image ID="imgDots5" runat="server" ImageUrl="~/Images/admin_icons/more_vert.svg" AlternateText="⋮" />
-                                </asp:LinkButton>
-                                <asp:Panel ID="pnlMenu5" runat="server" ClientIDMode="Static" CssClass="admin-salon-dropdown-menu" style="display: none; min-width: 160px; right: 0;">
-                                    <asp:LinkButton ID="btnDetails5" runat="server" CssClass="admin-dropdown-action" OnClick="btnDetails5_Click">
-                                        <asp:Label ID="lblDetText5" runat="server" Text="View Receipt" />
-                                    </asp:LinkButton>
-                                    <asp:LinkButton ID="btnPrint5" runat="server" CssClass="admin-dropdown-action" OnClick="btnPrint5_Click">
-                                        <asp:Label ID="lblPrintText5" runat="server" Text="Print Receipt" />
-                                    </asp:LinkButton>
-                                    <asp:LinkButton ID="btnComplete5" runat="server" CssClass="admin-dropdown-action" OnClick="btnComplete5_Click">
-                                        <asp:Label ID="lblCompleteText5" runat="server" Text="Mark Completed" />
-                                    </asp:LinkButton>
-                                </asp:Panel>
-                            </asp:Panel>
+                        <asp:Panel ID="pnlNoPayments" runat="server" Visible="false" style="padding: 30px; text-align: center; color: #888;">
+                            <p style="font-size: 15px;">No payments found.</p>
                         </asp:Panel>
 
                     </asp:Panel>

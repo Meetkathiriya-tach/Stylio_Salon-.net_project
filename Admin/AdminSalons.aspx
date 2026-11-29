@@ -147,124 +147,51 @@
                     <%-- Salons List Card --%>
                     <asp:Panel ID="pnlSalonsOuterCard" runat="server" CssClass="admin-salons-outer-card">
                         
-                        <%-- Salon 1: Stylio Men's Salon --%>
-                        <asp:Panel ID="pnlSalonItem1" runat="server" CssClass="admin-salon-card-item">
-                            <asp:Panel ID="pnlSalonLeft1" runat="server" CssClass="admin-salon-left-info">
-                                <asp:Image ID="imgSalon1" runat="server" ImageUrl="~/Images/salon_stylio.png" CssClass="admin-salon-thumbnail" AlternateText="Stylio Men's Salon" />
-                                <asp:Panel ID="pnlSalonDetails1" runat="server" CssClass="admin-salon-details">
-                                    <asp:Label ID="lblSalonTitle1" runat="server" CssClass="admin-salon-title" Text="Stylio Men's Salon" />
-                                    <asp:Panel ID="pnlSalonLoc1" runat="server" CssClass="admin-salon-meta-item">
-                                        <asp:Image ID="imgPin1" runat="server" ImageUrl="~/Images/admin_icons/pin.svg" CssClass="admin-salon-meta-icon" AlternateText="📍" />
-                                        <asp:Label ID="lblSalonAddress1" runat="server" Text="Trikon Bag, Rajkot" />
-                                    </asp:Panel>
-                                    <asp:Panel ID="pnlSalonServ1" runat="server" CssClass="admin-salon-meta-item">
-                                        <asp:Image ID="imgHair1" runat="server" ImageUrl="~/Images/admin_icons/hair_service.svg" CssClass="admin-salon-meta-icon" AlternateText="✂" />
-                                        <asp:Label ID="lblSalonServices1" runat="server" Text="Hair Cut, Beard, Facial" />
-                                    </asp:Panel>
-                                </asp:Panel>
-                            </asp:Panel>
-                            <asp:Panel ID="pnlSalonRight1" runat="server" CssClass="admin-salon-right-actions">
-                                <asp:Panel ID="pnlRatingBox1" runat="server" CssClass="admin-salon-rating-box">
-                                    <asp:Image ID="imgStar1" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Label ID="lblRating1" runat="server" CssClass="admin-salon-rating-num" Text="4.9" />
-                                </asp:Panel>
-                                <asp:Panel ID="pnlMoreWrapper1" runat="server" CssClass="admin-more-menu-container">
-                                    <asp:LinkButton ID="btnMore1" runat="server" CssClass="admin-more-dots-btn" OnClientClick="toggleSalonMenu('pnlMenu1', event); return false;">
-                                        <asp:Image ID="imgMore1" runat="server" ImageUrl="~/Images/admin_icons/more_dots.svg" AlternateText="···" />
-                                    </asp:LinkButton>
-                                    <asp:Panel ID="pnlMenu1" runat="server" ClientIDMode="Static" CssClass="admin-salon-dropdown-menu" style="display: none;">
-                                        <asp:LinkButton ID="btnDetails1" runat="server" CssClass="admin-dropdown-action" OnClick="btnDetails1_Click">
-                                            <asp:Label ID="lblDetText1" runat="server" Text="Details" />
-                                        </asp:LinkButton>
-                                        <asp:HyperLink ID="btnAdd1" runat="server" CssClass="admin-dropdown-action" NavigateUrl="~/Admin/AdminAddSalon.aspx">
-                                            <asp:Label ID="lblAddText1" runat="server" Text="Add Salon" />
-                                        </asp:HyperLink>
-                                        <asp:LinkButton ID="btnRemove1" runat="server" CssClass="admin-dropdown-action admin-action-remove" OnClick="btnRemove1_Click" OnClientClick="return confirm('Are you sure you want to remove Stylio Men\'s Salon?');">
-                                            <asp:Label ID="lblRemText1" runat="server" Text="Remove" />
-                                        </asp:LinkButton>
-                                    </asp:Panel>
-                                </asp:Panel>
-                            </asp:Panel>
-                        </asp:Panel>
+                        <asp:Repeater ID="rptSalons" runat="server" OnItemCommand="rptSalons_ItemCommand">
+                            <ItemTemplate>
+                                <div class="admin-salon-card-item">
+                                    <div class="admin-salon-left-info">
+                                        <img src='<%# ResolveUrl(Eval("ImageUrl").ToString()) %>' class="admin-salon-thumbnail" alt='<%# Eval("SalonName") %>' />
+                                        <div class="admin-salon-details">
+                                            <span class="admin-salon-title"><%# Eval("SalonName") %></span>
+                                            <div class="admin-salon-meta-item">
+                                                <img src='<%= ResolveUrl("~/Images/admin_icons/pin.svg") %>' class="admin-salon-meta-icon" alt="📍" />
+                                                <span><%# Eval("Address") %></span>
+                                            </div>
+                                            <div class="admin-salon-meta-item">
+                                                <img src='<%= ResolveUrl("~/Images/admin_icons/hair_service.svg") %>' class="admin-salon-meta-icon" alt="✂" />
+                                                <span><%# Eval("SalonDescription") %></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="admin-salon-right-actions">
+                                        <div class="admin-salon-rating-box">
+                                            <img src='<%= ResolveUrl("~/Images/admin_icons/star.svg") %>' class="admin-review-star-img" alt="★" />
+                                            <span class="admin-salon-rating-num"><%# Eval("Rating") %></span>
+                                        </div>
+                                        <div class="admin-more-menu-container">
+                                            <button type="button" class="admin-more-dots-btn" onclick='toggleSalonMenu("<%# "menu_" + Eval("SalonId") %>", event); return false;'>
+                                                <img src='<%= ResolveUrl("~/Images/admin_icons/more_dots.svg") %>' alt="···" />
+                                            </button>
+                                            <div id='<%# "menu_" + Eval("SalonId") %>' class="admin-salon-dropdown-menu" style="display: none;">
+                                                <asp:LinkButton ID="btnDetails" runat="server" CssClass="admin-dropdown-action" CommandName="ViewDetails" CommandArgument='<%# Eval("SalonId") %>'>
+                                                    <span>Details</span>
+                                                </asp:LinkButton>
+                                                <asp:HyperLink ID="btnAddLink" runat="server" CssClass="admin-dropdown-action" NavigateUrl="~/Admin/AdminAddSalon.aspx">
+                                                    <span>Add Salon</span>
+                                                </asp:HyperLink>
+                                                <asp:LinkButton ID="btnRemove" runat="server" CssClass="admin-dropdown-action admin-action-remove" CommandName="DeleteSalon" CommandArgument='<%# Eval("SalonId") %>' OnClientClick='<%# "return confirm(\"Are you sure you want to remove " + Eval("SalonName") + "?\");" %>'>
+                                                    <span>Remove</span>
+                                                </asp:LinkButton>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ItemTemplate>
+                        </asp:Repeater>
 
-                        <%-- Salon 2: The Mae Mane Salon --%>
-                        <asp:Panel ID="pnlSalonItem2" runat="server" CssClass="admin-salon-card-item">
-                            <asp:Panel ID="pnlSalonLeft2" runat="server" CssClass="admin-salon-left-info">
-                                <asp:Image ID="imgSalon2" runat="server" ImageUrl="~/Images/salon_maemane.png" CssClass="admin-salon-thumbnail" AlternateText="The Mae Mane Salon" />
-                                <asp:Panel ID="pnlSalonDetails2" runat="server" CssClass="admin-salon-details">
-                                    <asp:Label ID="lblSalonTitle2" runat="server" CssClass="admin-salon-title" Text="The Mae Mane Salon" />
-                                    <asp:Panel ID="pnlSalonLoc2" runat="server" CssClass="admin-salon-meta-item">
-                                        <asp:Image ID="imgPin2" runat="server" ImageUrl="~/Images/admin_icons/pin.svg" CssClass="admin-salon-meta-icon" AlternateText="📍" />
-                                        <asp:Label ID="lblSalonAddress2" runat="server" Text="Bhaktinagar Circle, Rajkot" />
-                                    </asp:Panel>
-                                    <asp:Panel ID="pnlSalonServ2" runat="server" CssClass="admin-salon-meta-item">
-                                        <asp:Image ID="imgHair2" runat="server" ImageUrl="~/Images/admin_icons/hair_service.svg" CssClass="admin-salon-meta-icon" AlternateText="✂" />
-                                        <asp:Label ID="lblSalonServices2" runat="server" Text="Hair Cut, Beard, Hair Color" />
-                                    </asp:Panel>
-                                </asp:Panel>
-                            </asp:Panel>
-                            <asp:Panel ID="pnlSalonRight2" runat="server" CssClass="admin-salon-right-actions">
-                                <asp:Panel ID="pnlRatingBox2" runat="server" CssClass="admin-salon-rating-box">
-                                    <asp:Image ID="imgStar2" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Label ID="lblRating2" runat="server" CssClass="admin-salon-rating-num" Text="4.8" />
-                                </asp:Panel>
-                                <asp:Panel ID="pnlMoreWrapper2" runat="server" CssClass="admin-more-menu-container">
-                                    <asp:LinkButton ID="btnMore2" runat="server" CssClass="admin-more-dots-btn" OnClientClick="toggleSalonMenu('pnlMenu2', event); return false;">
-                                        <asp:Image ID="imgMore2" runat="server" ImageUrl="~/Images/admin_icons/more_dots.svg" AlternateText="···" />
-                                    </asp:LinkButton>
-                                    <asp:Panel ID="pnlMenu2" runat="server" ClientIDMode="Static" CssClass="admin-salon-dropdown-menu" style="display: none;">
-                                        <asp:LinkButton ID="btnDetails2" runat="server" CssClass="admin-dropdown-action" OnClick="btnDetails2_Click">
-                                            <asp:Label ID="lblDetText2" runat="server" Text="Details" />
-                                        </asp:LinkButton>
-                                        <asp:HyperLink ID="btnAdd2" runat="server" CssClass="admin-dropdown-action" NavigateUrl="~/Admin/AdminAddSalon.aspx">
-                                            <asp:Label ID="lblAddText2" runat="server" Text="Add Salon" />
-                                        </asp:HyperLink>
-                                        <asp:LinkButton ID="btnRemove2" runat="server" CssClass="admin-dropdown-action admin-action-remove" OnClick="btnRemove2_Click" OnClientClick="return confirm('Are you sure you want to remove The Mae Mane Salon?');">
-                                            <asp:Label ID="lblRemText2" runat="server" Text="Remove" />
-                                        </asp:LinkButton>
-                                    </asp:Panel>
-                                </asp:Panel>
-                            </asp:Panel>
-                        </asp:Panel>
-
-                        <%-- Salon 3: The Hair Studio --%>
-                        <asp:Panel ID="pnlSalonItem3" runat="server" CssClass="admin-salon-card-item">
-                            <asp:Panel ID="pnlSalonLeft3" runat="server" CssClass="admin-salon-left-info">
-                                <asp:Image ID="imgSalon3" runat="server" ImageUrl="~/Images/salon_hairstudio.png" CssClass="admin-salon-thumbnail" AlternateText="The Hair Studio" />
-                                <asp:Panel ID="pnlSalonDetails3" runat="server" CssClass="admin-salon-details">
-                                    <asp:Label ID="lblSalonTitle3" runat="server" CssClass="admin-salon-title" Text="The Hair Studio" />
-                                    <asp:Panel ID="pnlSalonLoc3" runat="server" CssClass="admin-salon-meta-item">
-                                        <asp:Image ID="imgPin3" runat="server" ImageUrl="~/Images/admin_icons/pin.svg" CssClass="admin-salon-meta-icon" AlternateText="📍" />
-                                        <asp:Label ID="lblSalonAddress3" runat="server" Text="Surat, Gujrat" />
-                                    </asp:Panel>
-                                    <asp:Panel ID="pnlSalonServ3" runat="server" CssClass="admin-salon-meta-item">
-                                        <asp:Image ID="imgHair3" runat="server" ImageUrl="~/Images/admin_icons/hair_service.svg" CssClass="admin-salon-meta-icon" AlternateText="✂" />
-                                        <asp:Label ID="lblSalonServices3" runat="server" Text="Hair Cut, Beard, Hair Spa" />
-                                    </asp:Panel>
-                                </asp:Panel>
-                            </asp:Panel>
-                            <asp:Panel ID="pnlSalonRight3" runat="server" CssClass="admin-salon-right-actions">
-                                <asp:Panel ID="pnlRatingBox3" runat="server" CssClass="admin-salon-rating-box">
-                                    <asp:Image ID="imgStar3" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
-                                    <asp:Label ID="lblRating3" runat="server" CssClass="admin-salon-rating-num" Text="4.7" />
-                                </asp:Panel>
-                                <asp:Panel ID="pnlMoreWrapper3" runat="server" CssClass="admin-more-menu-container">
-                                    <asp:LinkButton ID="btnMore3" runat="server" CssClass="admin-more-dots-btn" OnClientClick="toggleSalonMenu('pnlMenu3', event); return false;">
-                                        <asp:Image ID="imgMore3" runat="server" ImageUrl="~/Images/admin_icons/more_dots.svg" AlternateText="···" />
-                                    </asp:LinkButton>
-                                    <asp:Panel ID="pnlMenu3" runat="server" ClientIDMode="Static" CssClass="admin-salon-dropdown-menu" style="display: none;">
-                                        <asp:LinkButton ID="btnDetails3" runat="server" CssClass="admin-dropdown-action" OnClick="btnDetails3_Click">
-                                            <asp:Label ID="lblDetText3" runat="server" Text="Details" />
-                                        </asp:LinkButton>
-                                        <asp:HyperLink ID="btnAdd3" runat="server" CssClass="admin-dropdown-action" NavigateUrl="~/Admin/AdminAddSalon.aspx">
-                                            <asp:Label ID="lblAddText3" runat="server" Text="Add Salon" />
-                                        </asp:HyperLink>
-                                        <asp:LinkButton ID="btnRemove3" runat="server" CssClass="admin-dropdown-action admin-action-remove" OnClick="btnRemove3_Click" OnClientClick="return confirm('Are you sure you want to remove The Hair Studio?');">
-                                            <asp:Label ID="lblRemText3" runat="server" Text="Remove" />
-                                        </asp:LinkButton>
-                                    </asp:Panel>
-                                </asp:Panel>
-                            </asp:Panel>
+                        <asp:Panel ID="pnlNoSalons" runat="server" Visible="false" style="text-align:center; padding: 40px; color: #666;">
+                            <p style="font-size: 16px;">No salons found.</p>
                         </asp:Panel>
 
                         <%-- Pagination Bar --%>

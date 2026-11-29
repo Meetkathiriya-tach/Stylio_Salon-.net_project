@@ -144,31 +144,31 @@
 
         <!-- ===================== SERVICES GRID ===================== -->
         <asp:Panel ID="pnlGridWrapper" runat="server" CssClass="services-grid-wrapper">
-            <div class="catalog-grid">
+            <asp:Panel ID="pnlCatalogGrid" runat="server" CssClass="catalog-grid">
                 <asp:Repeater ID="rptCatalog" runat="server" OnItemCommand="rptCatalog_ItemCommand">
                     <ItemTemplate>
-                        <div class="catalog-card">
-                            <div>
-                                <div class="catalog-icon-wrapper">
+                        <asp:Panel ID="pnlCatalogCard" runat="server" CssClass="catalog-card">
+                            <asp:Panel ID="pnlCatalogTop" runat="server">
+                                <asp:Panel ID="pnlCatalogIconWrapper" runat="server" CssClass="catalog-icon-wrapper">
                                     <asp:Image ID="imgIcon" runat="server" ImageUrl='<%# Eval("IconUrl") %>'
                                         AlternateText='<%# Eval("Name") %>' CssClass="catalog-icon" />
-                                </div>
-                                <div class="catalog-name"><%# Eval("Name") %></div>
-                                <div class="catalog-desc"><%# Eval("Description") %></div>
-                            </div>
-                            <div>
-                                <div class="catalog-meta-row">
-                                    <span>Duration: <%# Eval("Duration") %></span>
-                                    <span class="catalog-price"><%# Eval("PriceRange") %></span>
-                                </div>
+                                </asp:Panel>
+                                <asp:Label ID="lblCatalogName" runat="server" CssClass="catalog-name" Text='<%# Eval("Name") %>' style="display:block;" />
+                                <asp:Label ID="lblCatalogDesc" runat="server" CssClass="catalog-desc" Text='<%# Eval("Description") %>' style="display:block;" />
+                            </asp:Panel>
+                            <asp:Panel ID="pnlCatalogBottom" runat="server">
+                                <asp:Panel ID="pnlCatalogMetaRow" runat="server" CssClass="catalog-meta-row">
+                                    <asp:Label ID="lblCatalogDuration" runat="server" Text='<%# "Duration: " + Eval("Duration") %>' />
+                                    <asp:Label ID="lblCatalogPrice" runat="server" CssClass="catalog-price" Text='<%# Eval("PriceRange") %>' />
+                                </asp:Panel>
                                 <asp:Button ID="btnBook" runat="server" Text="Book Appointment"
                                     CssClass="btn-book-service" CommandName="BookService"
                                     CommandArgument='<%# Eval("Name") %>' />
-                            </div>
-                        </div>
+                            </asp:Panel>
+                        </asp:Panel>
                     </ItemTemplate>
                 </asp:Repeater>
-            </div>
+            </asp:Panel>
         </asp:Panel>
 
         <!-- ===================== FOOTER ===================== -->

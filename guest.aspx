@@ -10,7 +10,7 @@
 </head>
 <body>
     <form id="form1" runat="server">
-        <div>
+        <asp:Panel ID="pnlGuestPageWrapper" runat="server">
 
             <!-- ===================== HEADER ===================== -->
             <asp:Panel ID="pnlHeader" runat="server" CssClass="header">
@@ -266,7 +266,7 @@
 
             </asp:Panel>
 
-        </div>
+        </asp:Panel>
     </form>
 </body>
 </html>

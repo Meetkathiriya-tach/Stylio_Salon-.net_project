@@ -101,12 +101,16 @@ namespace Stylio_Salon
 
         private void BindReviewsTab()
         {
-            var reviews = new List<Review>
+            List<Review> reviews = Db.GetApprovedReviewsList();
+            if (reviews.Count == 0)
             {
-                new Review { Name = "Khush Patel", Comment = "Great Experience! Very Professional Staff and Clean Environment." },
-                new Review { Name = "Viraj Vaja", Comment = "Loved The Haircut and Service, Highly Recommended!" },
-                new Review { Name = "Meet Patel", Comment = "Best Salon in Town! Will visit Again." }
-            };
+                reviews = new List<Review>
+                {
+                    new Review { Name = "Khush Patel", Comment = "Great Experience! Very Professional Staff and Clean Environment." },
+                    new Review { Name = "Viraj Vaja", Comment = "Loved The Haircut and Service, Highly Recommended!" },
+                    new Review { Name = "Meet Patel", Comment = "Best Salon in Town! Will visit Again." }
+                };
+            }
 
             rptSalonReviews.DataSource = reviews;
             rptSalonReviews.DataBind();

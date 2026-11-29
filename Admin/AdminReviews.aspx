@@ -113,43 +113,39 @@
                         
                         <asp:Repeater ID="rptReviews" runat="server" OnItemCommand="rptReviews_ItemCommand">
                             <ItemTemplate>
-                                <div class="admin-review-row">
-                                    <div class="admin-review-user-box">
-                                        <img src='<%# ResolveUrl(Eval("AvatarUrl").ToString()) %>' class="admin-review-avatar" alt='<%# Eval("CustomerName") %>' />
-                                        <div class="admin-review-user-info">
-                                            <span class="admin-review-user-name"><%# Eval("CustomerName") %></span>
-                                            <span class="admin-review-salon-name"><%# Eval("SalonName") %></span>
-                                        </div>
-                                    </div>
-                                    <div class="admin-review-comment-box">
-                                        <div class="admin-review-stars-row">
-                                            <img src='<%= ResolveUrl("~/Images/admin_icons/star.svg") %>' class="admin-review-star-img" alt="★" />
-                                            <img src='<%= ResolveUrl("~/Images/admin_icons/star.svg") %>' class="admin-review-star-img" alt="★" />
-                                            <img src='<%= ResolveUrl("~/Images/admin_icons/star.svg") %>' class="admin-review-star-img" alt="★" />
-                                            <img src='<%= ResolveUrl("~/Images/admin_icons/star.svg") %>' class="admin-review-star-img" alt="★" />
-                                            <img src='<%= ResolveUrl("~/Images/admin_icons/star.svg") %>' class="admin-review-star-img" alt="★" />
-                                            <span class="admin-review-score"><%# Eval("ScoreDisplay") %></span>
-                                        </div>
-                                        <span class="admin-review-text"><%# Eval("Comment") %></span>
-                                    </div>
-                                    <span class="admin-review-date"><%# Eval("ReviewDateStr") %></span>
-                                    <div>
-                                        <span class='<%# Eval("StatusCssClass") %>'><%# Eval("StatusDisplay") %></span>
-                                    </div>
-                                    <div style="display: flex; gap: 6px; align-items: center;">
-                                        <asp:LinkButton ID="btnApprove" runat="server" CommandName="Approve" CommandArgument='<%# Eval("ReviewId") %>' Visible='<%# !Eval("Status").ToString().Equals("Approved", StringComparison.OrdinalIgnoreCase) %>' style="color: #2e7d32; background: #e8f5e9; border-radius: 4px; padding: 4px 8px; text-decoration: none; font-size: 12px; font-weight: bold; cursor: pointer;">
-                                            Approve
-                                        </asp:LinkButton>
-                                        <asp:LinkButton ID="btnDelete" runat="server" CommandName="Delete" CommandArgument='<%# Eval("ReviewId") %>' OnClientClick='<%# "return confirm(\"Are you sure you want to delete this review by " + Eval("CustomerName") + "?\");" %>' style="color: #d32f2f; background: #ffebee; border-radius: 4px; padding: 4px 8px; text-decoration: none; font-size: 12px; font-weight: bold; cursor: pointer;">
-                                            Delete
-                                        </asp:LinkButton>
-                                    </div>
-                                </div>
+                                <asp:Panel ID="pnlReviewRow" runat="server" CssClass="admin-review-row">
+                                    <asp:Panel ID="pnlReviewUser" runat="server" CssClass="admin-review-user-box">
+                                        <asp:Image ID="imgAvatar" runat="server" ImageUrl='<%# Eval("AvatarUrl") %>' CssClass="admin-review-avatar" AlternateText='<%# Eval("CustomerName") %>' />
+                                        <asp:Panel ID="pnlUserInfo" runat="server" CssClass="admin-review-user-info">
+                                            <asp:Label ID="lblUserName" runat="server" CssClass="admin-review-user-name" Text='<%# Eval("CustomerName") %>' />
+                                            <asp:Label ID="lblSalonName" runat="server" CssClass="admin-review-salon-name" Text='<%# Eval("SalonName") %>' />
+                                        </asp:Panel>
+                                    </asp:Panel>
+                                    <asp:Panel ID="pnlReviewComment" runat="server" CssClass="admin-review-comment-box">
+                                        <asp:Panel ID="pnlStars" runat="server" CssClass="admin-review-stars-row">
+                                            <asp:Image ID="imgStar1" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
+                                            <asp:Image ID="imgStar2" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
+                                            <asp:Image ID="imgStar3" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
+                                            <asp:Image ID="imgStar4" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
+                                            <asp:Image ID="imgStar5" runat="server" ImageUrl="~/Images/admin_icons/star.svg" CssClass="admin-review-star-img" AlternateText="★" />
+                                            <asp:Label ID="lblScore" runat="server" CssClass="admin-review-score" Text='<%# Eval("ScoreDisplay") %>' />
+                                        </asp:Panel>
+                                        <asp:Label ID="lblText" runat="server" CssClass="admin-review-text" Text='<%# Eval("Comment") %>' />
+                                    </asp:Panel>
+                                    <asp:Label ID="lblDate" runat="server" CssClass="admin-review-date" Text='<%# Eval("ReviewDateStr") %>' />
+                                    <asp:Panel ID="pnlStatus" runat="server">
+                                        <asp:Label ID="lblStatus" runat="server" CssClass='<%# Eval("StatusCssClass") %>' Text='<%# Eval("StatusDisplay") %>' />
+                                    </asp:Panel>
+                                    <asp:Panel ID="pnlReviewActions" runat="server" style="display: flex; gap: 6px; align-items: center;">
+                                        <asp:LinkButton ID="btnApprove" runat="server" CommandName="Approve" CommandArgument='<%# Eval("ReviewId") %>' Visible='<%# !Eval("Status").ToString().Equals("Approved", StringComparison.OrdinalIgnoreCase) %>' Text="Approve" style="color: #2e7d32; background: #e8f5e9; border-radius: 4px; padding: 4px 8px; text-decoration: none; font-size: 12px; font-weight: bold; cursor: pointer;" />
+                                        <asp:LinkButton ID="btnDelete" runat="server" CommandName="Delete" CommandArgument='<%# Eval("ReviewId") %>' OnClientClick='<%# "return confirm(\"Are you sure you want to delete this review by " + Eval("CustomerName") + "?\");" %>' Text="Delete" style="color: #d32f2f; background: #ffebee; border-radius: 4px; padding: 4px 8px; text-decoration: none; font-size: 12px; font-weight: bold; cursor: pointer;" />
+                                    </asp:Panel>
+                                </asp:Panel>
                             </ItemTemplate>
                         </asp:Repeater>
 
                         <asp:Panel ID="pnlNoReviews" runat="server" Visible="false" style="padding: 30px; text-align: center; color: #888;">
-                            <p style="font-size: 15px;">No reviews found.</p>
+                            <asp:Label ID="lblNoReviews" runat="server" Text="No reviews found." style="font-size: 15px;" />
                         </asp:Panel>
 
                         <%-- Pagination Bar --%>

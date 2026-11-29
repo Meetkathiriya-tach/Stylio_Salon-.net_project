@@ -8,18 +8,18 @@
     <title>Stylio - Payments</title>
     <link rel="stylesheet" type="text/css" href="../Styles/Admin.css" />
     <script type="text/javascript">
-        function togglePaymentMenu(menuId, event) {
+        function togglePaymentMenu(btn, event) {
             if (event) {
                 event.stopPropagation();
                 if (event.preventDefault) event.preventDefault();
             }
+            var targetMenu = btn ? btn.nextElementSibling : null;
             var menus = document.querySelectorAll('.admin-salon-dropdown-menu');
             for (var i = 0; i < menus.length; i++) {
-                if (menus[i].id !== menuId) {
+                if (menus[i] !== targetMenu) {
                     menus[i].style.display = 'none';
                 }
             }
-            var targetMenu = document.getElementById(menuId);
             if (targetMenu) {
                 targetMenu.style.display = (targetMenu.style.display === 'block') ? 'none' : 'block';
             }
@@ -188,43 +188,43 @@
                         <%-- Payments Repeater --%>
                         <asp:Repeater ID="rptPayments" runat="server" OnItemCommand="rptPayments_ItemCommand">
                             <ItemTemplate>
-                                <div class="admin-payment-row">
-                                    <div class="admin-payment-customer">
-                                        <img src='<%# ResolveUrl(Eval("CustomerAvatar").ToString()) %>' class="admin-payment-avatar" alt='<%# Eval("CustomerName") %>' />
-                                        <span class="admin-payment-customer-name"><%# Eval("CustomerName") %></span>
-                                    </div>
-                                    <span class="admin-payment-amount"><%# Eval("AmountDisplay") %></span>
-                                    <span class="admin-payment-service"><%# Eval("ServiceName") %></span>
-                                    <div class="admin-payment-method-box">
-                                        <img src='<%= ResolveUrl("~/Images/admin_icons/wallet_card.svg") %>' class="admin-payment-method-icon" alt="Method" />
-                                        <span class="admin-payment-method-text"><%# Eval("PaymentMethod") %></span>
-                                    </div>
-                                    <span class="admin-payment-date"><%# Eval("PaymentDateStr") %></span>
-                                    <div class="admin-more-menu-container">
-                                        <button type="button" class="admin-more-dots-btn" onclick='togglePaymentMenu("<%# "pay_menu_" + Eval("PaymentId") %>", event); return false;' title="Options">
-                                            <img src='<%= ResolveUrl("~/Images/admin_icons/more_vert.svg") %>' alt="⋮" />
-                                        </button>
-                                        <div id='<%# "pay_menu_" + Eval("PaymentId") %>' class="admin-salon-dropdown-menu" style="display: none; min-width: 160px; right: 0;">
+                                <asp:Panel ID="pnlPaymentRow" runat="server" CssClass="admin-payment-row">
+                                    <asp:Panel ID="pnlCustomer" runat="server" CssClass="admin-payment-customer">
+                                        <asp:Image ID="imgCustAvatar" runat="server" ImageUrl='<%# Eval("CustomerAvatar") %>' CssClass="admin-payment-avatar" AlternateText='<%# Eval("CustomerName") %>' />
+                                        <asp:Label ID="lblCustName" runat="server" CssClass="admin-payment-customer-name" Text='<%# Eval("CustomerName") %>' />
+                                    </asp:Panel>
+                                    <asp:Label ID="lblAmount" runat="server" CssClass="admin-payment-amount" Text='<%# Eval("AmountDisplay") %>' />
+                                    <asp:Label ID="lblService" runat="server" CssClass="admin-payment-service" Text='<%# Eval("ServiceName") %>' />
+                                    <asp:Panel ID="pnlMethod" runat="server" CssClass="admin-payment-method-box">
+                                        <asp:Image ID="imgMethod" runat="server" ImageUrl="~/Images/admin_icons/wallet_card.svg" CssClass="admin-payment-method-icon" AlternateText="Method" />
+                                        <asp:Label ID="lblMethod" runat="server" CssClass="admin-payment-method-text" Text='<%# Eval("PaymentMethod") %>' />
+                                    </asp:Panel>
+                                    <asp:Label ID="lblDate" runat="server" CssClass="admin-payment-date" Text='<%# Eval("PaymentDateStr") %>' />
+                                    <asp:Panel ID="pnlMoreWrapper" runat="server" CssClass="admin-more-menu-container">
+                                        <asp:LinkButton ID="btnMore" runat="server" CssClass="admin-more-dots-btn" OnClientClick="togglePaymentMenu(this, event); return false;" ToolTip="Options">
+                                            <asp:Image ID="imgDots" runat="server" ImageUrl="~/Images/admin_icons/more_vert.svg" AlternateText="⋮" />
+                                        </asp:LinkButton>
+                                        <asp:Panel ID="pnlMenu" runat="server" CssClass="admin-salon-dropdown-menu" style="display: none; min-width: 160px; right: 0;">
                                             <asp:LinkButton ID="btnDetails" runat="server" CssClass="admin-dropdown-action" CommandName="ViewReceipt" CommandArgument='<%# Eval("PaymentId") %>'>
-                                                <span>View Receipt</span>
+                                                <asp:Label ID="lblDetText" runat="server" Text="View Receipt" />
                                             </asp:LinkButton>
                                             <asp:LinkButton ID="btnPrint" runat="server" CssClass="admin-dropdown-action" CommandName="PrintReceipt" CommandArgument='<%# Eval("PaymentId") %>'>
-                                                <span>Print Receipt</span>
+                                                <asp:Label ID="lblPrintText" runat="server" Text="Print Receipt" />
                                             </asp:LinkButton>
                                             <asp:LinkButton ID="btnComplete" runat="server" CssClass="admin-dropdown-action" CommandName="MarkCompleted" CommandArgument='<%# Eval("PaymentId") %>'>
-                                                <span>Mark Completed</span>
+                                                <asp:Label ID="lblCompleteText" runat="server" Text="Mark Completed" />
                                             </asp:LinkButton>
                                             <asp:LinkButton ID="btnDeletePay" runat="server" CssClass="admin-dropdown-action admin-action-remove" CommandName="DeletePayment" CommandArgument='<%# Eval("PaymentId") %>' OnClientClick='<%# "return confirm(\"Are you sure you want to delete payment " + Eval("TransactionId") + "?\");" %>'>
-                                                <span>Delete</span>
+                                                <asp:Label ID="lblDeleteText" runat="server" Text="Delete" />
                                             </asp:LinkButton>
-                                        </div>
-                                    </div>
-                                </div>
+                                        </asp:Panel>
+                                    </asp:Panel>
+                                </asp:Panel>
                             </ItemTemplate>
                         </asp:Repeater>
 
                         <asp:Panel ID="pnlNoPayments" runat="server" Visible="false" style="padding: 30px; text-align: center; color: #888;">
-                            <p style="font-size: 15px;">No payments found.</p>
+                            <asp:Label ID="lblNoPayments" runat="server" Text="No payments found." style="font-size: 15px;" />
                         </asp:Panel>
 
                     </asp:Panel>

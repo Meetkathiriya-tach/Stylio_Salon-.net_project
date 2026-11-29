@@ -18,12 +18,13 @@ namespace Stylio_Salon
             if (!IsPostBack)
             {
                 string sId = Request.QueryString["salonId"];
-                if (!string.IsNullOrEmpty(sId))
+                if (!string.IsNullOrEmpty(sId) && int.TryParse(sId, out int parsedSalonId))
                 {
                     Session["BookingSalonId"] = sId;
-                    if (sId == "2") Session["BookingSalonName"] = "The Mae Mane Salon";
-                    else if (sId == "3") Session["BookingSalonName"] = "The Hair Studio";
-                    else Session["BookingSalonName"] = "Stylio Men's Salon";
+                    var salonRow = Db.GetSalonById(parsedSalonId);
+                    Session["BookingSalonName"] = salonRow != null
+                        ? salonRow["SalonName"].ToString()
+                        : "Stylio Men's Salon";
                 }
                 else if (Session["BookingSalonName"] == null)
                 {

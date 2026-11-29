@@ -41,63 +41,30 @@ namespace Stylio_Salon
 
         private void BindCatalog()
         {
-            var catalog = new List<ServiceCatalogItem>
+            var dbServices = Db.GetServicesList();
+            var catalog = new List<ServiceCatalogItem>();
+            foreach (var svc in dbServices)
             {
-                new ServiceCatalogItem
+                if (!string.Equals(svc.Status, "Active", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                catalog.Add(new ServiceCatalogItem
                 {
-                    Name = "Classic Haircut & Styling",
-                    Category = "Hair",
-                    Description = "Precision cut customized to your face structure, topped off with a refreshing wash and blow-dry style.",
-                    Duration = "30-45 mins",
-                    PriceRange = "\u20B9149",
-                    IconUrl = "~/Images/DefaultScreen/icon-haircut.png"
-                },
-                new ServiceCatalogItem
-                {
-                    Name = "Beard Trim & Precision Shape",
-                    Category = "Beard",
-                    Description = "Expert beard shaping, razor lining, hot towel wrap, and nourishing beard oil finish.",
-                    Duration = "20-30 mins",
-                    PriceRange = "\u20B999",
-                    IconUrl = "~/Images/DefaultScreen/icon-beard.png"
-                },
-                new ServiceCatalogItem
-                {
-                    Name = "Global Hair Color & Streaks",
-                    Category = "Color",
-                    Description = "Ammonia-free vibrant hair coloring and highlights tailored to your skin tone and preference.",
-                    Duration = "60-90 mins",
-                    PriceRange = "\u20B9299",
-                    IconUrl = "~/Images/DefaultScreen/icon-haircolor.png"
-                },
-                new ServiceCatalogItem
-                {
-                    Name = "Deep Cleansing Facial",
-                    Category = "Skin",
-                    Description = "Exfoliating scrub, steam, blackhead removal, skin massage, and rejuvenating herbal face pack.",
-                    Duration = "45-60 mins",
-                    PriceRange = "\u20B9500",
-                    IconUrl = "~/Images/DefaultScreen/icon-facial.png"
-                },
-                new ServiceCatalogItem
-                {
-                    Name = "Intense Hair Spa & Repair",
-                    Category = "Hair",
-                    Description = "Deep conditioning mask, scalp massage, and steam therapy to combat dryness and hair fall.",
-                    Duration = "45 mins",
-                    PriceRange = "\u20B9399",
-                    IconUrl = "~/Images/DefaultScreen/icon-haircut.png"
-                },
-                new ServiceCatalogItem
-                {
-                    Name = "D-Tan & Skin Brightening",
-                    Category = "Skin",
-                    Description = "Instant glow therapy to remove tan caused by UV exposure, revealing hydrated glowing skin.",
-                    Duration = "30 mins",
-                    PriceRange = "\u20B9300",
-                    IconUrl = "~/Images/DefaultScreen/icon-facial.png"
-                }
-            };
+                    Name = svc.ServiceName,
+                    Category = svc.Category,
+                    Description = string.IsNullOrEmpty(svc.Description)
+                        ? "Professional grooming and styling treatment at " + svc.SalonName + "."
+                        : svc.Description,
+                    Duration = svc.Duration,
+                    PriceRange = svc.PriceDisplay,
+                    IconUrl = svc.IconUrl
+                });
+            }
+
+            if (catalog.Count == 0)
+            {
+                catalog = Db.GetServiceCatalogList();
+            }
 
             rptCatalog.DataSource = catalog;
             rptCatalog.DataBind();

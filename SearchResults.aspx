@@ -88,46 +88,46 @@
         </asp:Panel>
 
         <!-- ===================== RESULTS CONTAINER ===================== -->
-        <div class="results-container">
+        <asp:Panel ID="pnlResultsContainer" runat="server" CssClass="results-container">
 
             <asp:Panel ID="pnlNoResults" runat="server" CssClass="no-results-box" Visible="false">
-                <div class="no-results-icon">&#128269;</div>
-                <div class="no-results-title">No Salons Matched Your Criteria</div>
-                <div class="no-results-desc">Try clearing your filters or exploring all available partner salons.</div>
+                <asp:Panel ID="pnlNoResultsIcon" runat="server" CssClass="no-results-icon"><asp:Label ID="lblNoResultsIcon" runat="server" Text="&#128269;" /></asp:Panel>
+                <asp:Panel ID="pnlNoResultsTitle" runat="server" CssClass="no-results-title"><asp:Label ID="lblNoResultsTitle" runat="server" Text="No Salons Matched Your Criteria" /></asp:Panel>
+                <asp:Panel ID="pnlNoResultsDesc" runat="server" CssClass="no-results-desc"><asp:Label ID="lblNoResultsDesc" runat="server" Text="Try clearing your filters or exploring all available partner salons." /></asp:Panel>
                 <asp:HyperLink ID="hlAllSalons" runat="server" NavigateUrl="Salon.aspx"
                     CssClass="btn-primary-wide" Text="Browse All Salons" Style="display: inline-block; width: auto; padding: 12px 30px;" />
             </asp:Panel>
 
             <asp:Repeater ID="rptSearchResults" runat="server" OnItemCommand="rptSearchResults_ItemCommand">
                 <ItemTemplate>
-                    <div class="salon-list-card">
+                    <asp:Panel ID="pnlSalonListCard" runat="server" CssClass="salon-list-card">
                         <asp:Image ID="imgSalon" runat="server" ImageUrl='<%# Eval("ImageUrl") %>'
                             AlternateText='<%# Eval("Name") %>' CssClass="salon-list-img" />
-                        <div class="salon-list-body">
-                            <div class="salon-list-header-row">
-                                <div class="salon-list-name"><%# Eval("Name") %></div>
-                                <div class="salon-list-rating">
-                                    <span class="star">&#9733;</span>
-                                    <span><%# Eval("RatingDisplay") %></span>
-                                </div>
-                            </div>
-                            <div class="salon-list-meta-row">
-                                <span>&#128205;</span>
-                                <span><%# Eval("Location") %></span>
-                            </div>
-                            <div class="salon-list-services-row">
-                                <span>&#9986;</span>
-                                <span><%# Eval("ServicesText") %></span>
-                            </div>
+                        <asp:Panel ID="pnlSalonListBody" runat="server" CssClass="salon-list-body">
+                            <asp:Panel ID="pnlSalonListHeaderRow" runat="server" CssClass="salon-list-header-row">
+                                <asp:Label ID="lblSalonListName" runat="server" CssClass="salon-list-name" Text='<%# Eval("Name") %>' />
+                                <asp:Panel ID="pnlSalonListRating" runat="server" CssClass="salon-list-rating">
+                                    <asp:Label ID="lblStar" runat="server" CssClass="star" Text="&#9733;" />
+                                    <asp:Label ID="lblRatingDisplay" runat="server" Text='<%# Eval("RatingDisplay") %>' />
+                                </asp:Panel>
+                            </asp:Panel>
+                            <asp:Panel ID="pnlSalonListMetaRow" runat="server" CssClass="salon-list-meta-row">
+                                <asp:Label ID="lblPin" runat="server" Text="&#128205;" />
+                                <asp:Label ID="lblLocation" runat="server" Text='<%# Eval("Location") %>' />
+                            </asp:Panel>
+                            <asp:Panel ID="pnlSalonListServicesRow" runat="server" CssClass="salon-list-services-row">
+                                <asp:Label ID="lblScissors" runat="server" Text="&#9986;" />
+                                <asp:Label ID="lblServicesText" runat="server" Text='<%# Eval("ServicesText") %>' />
+                            </asp:Panel>
                             <asp:LinkButton ID="lnkViewDetails" runat="server" Text="View Details"
                                 CssClass="btn-view-details-lg" CommandName="ViewDetails"
                                 CommandArgument='<%# Eval("Id") %>' />
-                        </div>
-                    </div>
+                        </asp:Panel>
+                    </asp:Panel>
                 </ItemTemplate>
             </asp:Repeater>
 
-        </div>
+        </asp:Panel>
 
         <!-- ===================== FOOTER ===================== -->
         <asp:Panel ID="pnlFooter" runat="server" CssClass="footer">

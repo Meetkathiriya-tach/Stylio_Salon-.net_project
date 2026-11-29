@@ -18,11 +18,11 @@
 }
 
 .salon-details-hero-image {
-    width: auto;
+    width: 720px;
     max-width: 100%;
-    height: auto;
-    max-height: 500px;
-    object-fit: contain;
+    height: 480px;
+    object-fit: cover;
+    object-position: center 20%;
     border-radius: 16px;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.10);
     display: block;

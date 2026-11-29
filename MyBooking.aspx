@@ -1,4 +1,4 @@
-<%@ Page Title="Stylio | My Booking" Language="C#" AutoEventWireup="true" CodeBehind="MyBooking.aspx.cs" Inherits="Stylio_Salon.MyBooking" %>
+﻿<%@ Page Title="Stylio | My Booking" Language="C#" AutoEventWireup="true" CodeBehind="MyBooking.aspx.cs" Inherits="Stylio_Salon.MyBooking" %>
 
 <!DOCTYPE html>
 <html>
@@ -68,7 +68,7 @@
 
                                 <asp:Label ID="lblUpSalon" runat="server" CssClass="mybooking-detail-line" Text='<%# Eval("SalonName") %>' />
                                 <asp:Label ID="lblUpDateTime" runat="server" CssClass="mybooking-datetime-line" Text='<%# FormatDateTime(Eval("BookingDate"), Eval("BookingTime")) %>' />
-                                <asp:Label ID="lblUpTotal" runat="server" CssClass="mybooking-detail-line" Style="color:#5B2C6F; font-weight:700; margin-top:4px;" Text='<%# "Total Paid: ₹" + Eval("TotalAmount") %>' />
+                                <asp:Label ID="lblUpTotal" runat="server" CssClass="mybooking-detail-line" Style="color:#5B2C6F; font-weight:700; margin-top:4px;" Text='<%# "Total Paid: â‚¹" + Eval("TotalAmount") %>' />
 
                                 <asp:Panel ID="pnlUpAction" runat="server" CssClass="mybooking-action-row">
                                     <asp:LinkButton ID="btnCancel" runat="server" Text="Cancel Booking"
@@ -102,7 +102,7 @@
 
                                 <asp:Label ID="lblPastSalon" runat="server" CssClass="mybooking-detail-line" Text='<%# Eval("SalonName") %>' />
                                 <asp:Label ID="lblPastDateTime" runat="server" CssClass="mybooking-datetime-line" Text='<%# FormatDateTime(Eval("BookingDate"), Eval("BookingTime")) %>' />
-                                <asp:Label ID="lblPastTotal" runat="server" CssClass="mybooking-detail-line" Style="color:#5B2C6F; font-weight:700; margin-top:4px;" Text='<%# "Total Paid: ₹" + Eval("TotalAmount") %>' />
+                                <asp:Label ID="lblPastTotal" runat="server" CssClass="mybooking-detail-line" Style="color:#5B2C6F; font-weight:700; margin-top:4px;" Text='<%# "Total Paid: â‚¹" + Eval("TotalAmount") %>' />
                             </asp:Panel>
                         </asp:Panel>
                     </ItemTemplate>
@@ -156,16 +156,6 @@
                     <asp:LinkButton ID="lnkFooterCancellation" runat="server" Text="Cancellation Policy" CssClass="footer-link" />
                 </asp:Panel>
 
-                <!-- Follow Us -->
-                <asp:Panel ID="pnlFooterSocial" runat="server">
-                    <asp:Label ID="lblFollowUsTitle" runat="server"
-                        CssClass="footer-col-title" Text="Follow Us" />
-                    <asp:Panel ID="pnlSocialRow" runat="server" CssClass="footer-social-row">
-                        <asp:HyperLink ID="hlFacebook" runat="server" NavigateUrl="#" CssClass="footer-social-icon" Text="f" />
-                        <asp:HyperLink ID="hlInstagram" runat="server" NavigateUrl="#" CssClass="footer-social-icon" Text="ig" />
-                        <asp:HyperLink ID="hlTwitter" runat="server" NavigateUrl="#" CssClass="footer-social-icon" Text="x" />
-                    </asp:Panel>
-                </asp:Panel>
 
             </asp:Panel>
 

@@ -1,4 +1,4 @@
-<%@ Page Title="Stylio | Write a Review" Language="C#" AutoEventWireup="true" CodeBehind="Reviews.aspx.cs" Inherits="Stylio_Salon.ReviewsPage" %>
+﻿<%@ Page Title="Stylio | Write a Review" Language="C#" AutoEventWireup="true" CodeBehind="Reviews.aspx.cs" Inherits="Stylio_Salon.ReviewsPage" %>
 
 <!DOCTYPE html>
 <html>
@@ -177,16 +177,6 @@
                     <asp:LinkButton ID="lnkFooterCancellation" runat="server" Text="Cancellation Policy" CssClass="footer-link" />
                 </asp:Panel>
 
-                <!-- Follow Us -->
-                <asp:Panel ID="pnlFooterSocial" runat="server">
-                    <asp:Label ID="lblFollowUsTitle" runat="server"
-                        CssClass="footer-col-title" Text="Follow Us" />
-                    <asp:Panel ID="pnlSocialRow" runat="server" CssClass="footer-social-row">
-                        <asp:HyperLink ID="hlFacebook" runat="server" NavigateUrl="#" CssClass="footer-social-icon" Text="f" />
-                        <asp:HyperLink ID="hlInstagram" runat="server" NavigateUrl="#" CssClass="footer-social-icon" Text="ig" />
-                        <asp:HyperLink ID="hlTwitter" runat="server" NavigateUrl="#" CssClass="footer-social-icon" Text="x" />
-                    </asp:Panel>
-                </asp:Panel>
 
             </asp:Panel>
 

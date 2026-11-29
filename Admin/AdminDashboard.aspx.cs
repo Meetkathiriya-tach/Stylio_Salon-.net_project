@@ -65,7 +65,11 @@ namespace Stylio_Salon
 
             string[] avatarCycle = new string[] {
                 "~/Images/admin_icons/avatar_coral.svg",
-                "~/Images/admin_icons/avatar_teal.svg"
+                "~/Images/admin_icons/avatar_teal.svg",
+                "~/Images/admin_icons/avatar_gold.svg",
+                "~/Images/admin_icons/avatar_purple.svg",
+                "~/Images/admin_icons/avatar_blue.svg",
+                "~/Images/admin_icons/avatar_green.svg"
             };
 
             int count = 0;

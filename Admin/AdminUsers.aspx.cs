@@ -60,7 +60,14 @@ namespace Stylio_Salon
             if (!dt.Columns.Contains("Status"))
                 dt.Columns.Add("Status", typeof(string));
 
-            string[] avatars = new[] { "~/Images/admin_icons/avatar_coral.svg", "~/Images/admin_icons/avatar_teal.svg" };
+            string[] avatars = new[] {
+                "~/Images/admin_icons/avatar_coral.svg",
+                "~/Images/admin_icons/avatar_teal.svg",
+                "~/Images/admin_icons/avatar_gold.svg",
+                "~/Images/admin_icons/avatar_purple.svg",
+                "~/Images/admin_icons/avatar_blue.svg",
+                "~/Images/admin_icons/avatar_green.svg"
+            };
             var userList = new List<UserRecord>();
             int i = 0;
 

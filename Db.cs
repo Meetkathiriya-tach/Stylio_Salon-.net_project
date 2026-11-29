@@ -1112,7 +1112,7 @@ END
         {
             var list = new List<SalonServiceItem>();
             DataTable dt = new DataTable();
-            string query = "SELECT ServiceName, Duration, Price FROM Services WHERE Status = 'Active' ORDER BY CASE WHEN SalonId = @sid THEN 0 ELSE 1 END, ServiceId";
+            string query = "SELECT ServiceName, Duration, Price FROM Services WHERE (SalonId = @sid OR SalonId IS NULL) AND Status = 'Active' ORDER BY CASE WHEN SalonId = @sid THEN 0 ELSE 1 END, ServiceId";
             using (SqlConnection con = new SqlConnection(connectionString))
             using (SqlCommand cmd = new SqlCommand(query, con))
             {
@@ -1290,7 +1290,11 @@ END
             DataTable dt = GetAllReviews();
             string[] avatarCycle = new string[] {
                 "~/Images/admin_icons/avatar_coral.svg",
-                "~/Images/admin_icons/avatar_teal.svg"
+                "~/Images/admin_icons/avatar_teal.svg",
+                "~/Images/admin_icons/avatar_gold.svg",
+                "~/Images/admin_icons/avatar_purple.svg",
+                "~/Images/admin_icons/avatar_blue.svg",
+                "~/Images/admin_icons/avatar_green.svg"
             };
             int idx = 0;
             foreach (DataRow row in dt.Rows)
@@ -1326,14 +1330,24 @@ END
             {
                 da.Fill(dt);
             }
+            string[] reviewAvatars = new string[] {
+                "~/Images/DefaultScreen/reviewer1.png",
+                "~/Images/admin_icons/avatar_teal.svg",
+                "~/Images/admin_icons/avatar_gold.svg",
+                "~/Images/admin_icons/avatar_purple.svg",
+                "~/Images/admin_icons/avatar_blue.svg",
+                "~/Images/admin_icons/avatar_green.svg"
+            };
+            int rIdx = 0;
             foreach (DataRow row in dt.Rows)
             {
                 list.Add(new Review
                 {
                     Name = row["CustomerName"].ToString(),
                     Comment = row["Comment"].ToString(),
-                    AvatarUrl = "~/Images/DefaultScreen/reviewer1.png"
+                    AvatarUrl = reviewAvatars[rIdx % reviewAvatars.Length]
                 });
+                rIdx++;
             }
             return list;
         }
@@ -1459,7 +1473,11 @@ END
             DataTable dt = GetAllPayments();
             string[] avatarCycle = new string[] {
                 "~/Images/admin_icons/avatar_coral.svg",
-                "~/Images/admin_icons/avatar_teal.svg"
+                "~/Images/admin_icons/avatar_teal.svg",
+                "~/Images/admin_icons/avatar_gold.svg",
+                "~/Images/admin_icons/avatar_purple.svg",
+                "~/Images/admin_icons/avatar_blue.svg",
+                "~/Images/admin_icons/avatar_green.svg"
             };
             int idx = 0;
             foreach (DataRow row in dt.Rows)

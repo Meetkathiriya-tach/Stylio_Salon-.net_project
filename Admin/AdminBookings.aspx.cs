@@ -75,7 +75,14 @@ namespace Stylio_Salon
             if (!dt.Columns.Contains("Service"))
                 dt.Columns.Add("Service", typeof(string));
 
-            string[] avatars = new[] { "~/Images/admin_icons/avatar_coral.svg", "~/Images/admin_icons/avatar_teal.svg" };
+            string[] avatars = new[] {
+                "~/Images/admin_icons/avatar_coral.svg",
+                "~/Images/admin_icons/avatar_teal.svg",
+                "~/Images/admin_icons/avatar_gold.svg",
+                "~/Images/admin_icons/avatar_purple.svg",
+                "~/Images/admin_icons/avatar_blue.svg",
+                "~/Images/admin_icons/avatar_green.svg"
+            };
             int idx = 0;
             foreach (DataRow row in dt.Rows)
             {
@@ -105,7 +112,7 @@ namespace Stylio_Salon
                 row["StatusDisplay"] = status == "Completed" ? "Completed ✔" : status;
                 row["StatusCssClass"] = status == "Upcoming" ? "admin-badge-upcoming" :
                                         status == "Completed" ? "admin-badge-completed" : "admin-badge-cancelled";
-                row["AvatarUrl"] = avatars[idx % 2];
+                row["AvatarUrl"] = avatars[idx % avatars.Length];
                 idx++;
             }
 

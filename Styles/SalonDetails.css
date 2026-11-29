@@ -8,21 +8,23 @@
 
 /* ---------- Hero image ---------- */
 .salon-details-hero-wrapper {
-    max-width: 1200px;
-    margin: 24px auto 0;
-    padding: 0 24px;
+    width: 100%;
+    padding: 24px 60px;
     box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    background-color: #FAF3E8;
     line-height: 0;
 }
 
 .salon-details-hero-image {
-    width: 100%;
-    height: 480px;
+    width: auto;
+    max-width: 100%;
+    height: auto;
     max-height: 500px;
-    object-fit: cover;
-    object-position: center;
+    object-fit: contain;
     border-radius: 16px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.10);
     display: block;
 }
 

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Stylio - Salon Details</title>
     <link rel="stylesheet" type="text/css" href="Styles/Site.css" />
-    <link rel="stylesheet" type="text/css" href="Styles/SalonDetails.css?v=3" />
+    <link rel="stylesheet" type="text/css" href="Styles/SalonDetails.css?v=4" />
 </head>
 <body>
     <form id="frmMain" runat="server">

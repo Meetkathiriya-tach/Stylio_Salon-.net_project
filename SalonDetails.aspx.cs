@@ -61,7 +61,7 @@ namespace Stylio_Salon
                 string services = !string.IsNullOrEmpty(desc) ? desc : "Hair Cut, Beard, Facial";
                 lblPopularServices.Text = services;
 
-                BindServicesTab(services);
+                BindServicesTab(_salonId);
             }
             else
             {
@@ -70,6 +70,7 @@ namespace Stylio_Salon
                 if (dt.Rows.Count > 0)
                 {
                     DataRow r = dt.Rows[0];
+                    _salonId = Convert.ToInt32(r["SalonId"]);
                     imgSalonHero.ImageUrl = Db.ResolveSalonImage(r["SalonImage"]);
                     lblSalonName.Text = r["SalonName"].ToString();
                     lblSalonRating.Text = "4.8 (1.2K)";
@@ -81,39 +82,53 @@ namespace Stylio_Salon
                     lblWeekendHours.Text = "Sat-Sun: 09:00 AM - 09:00 PM";
                     string svcs = !string.IsNullOrEmpty(r["SalonDescription"].ToString()) ? r["SalonDescription"].ToString() : "Hair Cut, Beard, Facial";
                     lblPopularServices.Text = svcs;
-                    BindServicesTab(svcs);
+                    BindServicesTab(_salonId);
                 }
             }
 
-            BindReviewsTab();
+            BindReviewsTab(_salonId);
         }
 
-        private void BindServicesTab(string servicesText)
+        private void BindServicesTab(int salonId)
         {
-            var services = servicesText
-                .Split(',')
-                .Select(s => new Service { Name = s.Trim() })
-                .ToList();
+            var services = Db.GetServicesBySalon(salonId);
+            if (services.Count == 0)
+            {
+                foreach (var svc in Db.GetServicesList())
+                {
+                    services.Add(new SalonServiceItem
+                    {
+                        Name = svc.ServiceName,
+                        Duration = svc.Duration,
+                        Price = svc.PriceDisplay
+                    });
+                }
+            }
 
             rptSalonServices.DataSource = services;
             rptSalonServices.DataBind();
         }
 
-        private void BindReviewsTab()
+        private void BindReviewsTab(int salonId)
         {
-            List<Review> reviews = Db.GetApprovedReviewsList();
+            List<ReviewRecord> reviews = Db.GetApprovedReviewsBySalon(salonId);
             if (reviews.Count == 0)
             {
-                reviews = new List<Review>
-                {
-                    new Review { Name = "Khush Patel", Comment = "Great Experience! Very Professional Staff and Clean Environment." },
-                    new Review { Name = "Viraj Vaja", Comment = "Loved The Haircut and Service, Highly Recommended!" },
-                    new Review { Name = "Meet Patel", Comment = "Best Salon in Town! Will visit Again." }
-                };
+                rptSalonReviews.Visible = false;
+                lblNoReviews.Visible = true;
             }
+            else
+            {
+                rptSalonReviews.Visible = true;
+                lblNoReviews.Visible = false;
+                rptSalonReviews.DataSource = reviews;
+                rptSalonReviews.DataBind();
+            }
+        }
 
-            rptSalonReviews.DataSource = reviews;
-            rptSalonReviews.DataBind();
+        protected void lnkWriteReview_Click(object sender, EventArgs e)
+        {
+            Response.Redirect("Reviews.aspx?id=" + _salonId);
         }
 
         // ---------------- Tab Handlers ----------------

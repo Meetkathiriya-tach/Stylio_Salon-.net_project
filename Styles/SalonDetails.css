@@ -187,7 +187,14 @@
 }
 
 /* Services / Reviews tab list rows (data-bound content) */
-.salon-service-row,
+.salon-service-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid #eee2d2;
+}
+
 .salon-review-row {
     padding: 14px 0;
     border-bottom: 1px solid #eee2d2;
@@ -198,10 +205,58 @@
         border-bottom: none;
     }
 
+.salon-service-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
 .salon-service-name {
     font-family: Georgia, 'Times New Roman', serif;
     font-size: 18px;
+    font-weight: 600;
     color: #1b1b1b;
+}
+
+.salon-service-duration {
+    font-size: 13px;
+    color: #7a6b5d;
+}
+
+.salon-service-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: #C9A063;
+}
+
+.salon-reviews-topbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+}
+
+.btn-write-review {
+    display: inline-block;
+    background-color: #C9A063;
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.salon-review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.salon-review-rating {
+    font-size: 14px;
+    font-weight: 700;
+    color: #C9A063;
 }
 
 .salon-review-name {

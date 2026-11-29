@@ -718,5 +718,7 @@ namespace Stylio_Salon
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblCopyright;
+        protected global::System.Web.UI.WebControls.LinkButton lnkWriteReview;
+        protected global::System.Web.UI.WebControls.Label lblNoReviews;
     }
 }

@@ -1108,6 +1108,30 @@ END
             return list;
         }
 
+        public static List<SalonServiceItem> GetServicesBySalon(int salonId)
+        {
+            var list = new List<SalonServiceItem>();
+            DataTable dt = new DataTable();
+            string query = "SELECT ServiceName, Duration, Price FROM Services WHERE (SalonId = @sid OR SalonId IS NULL) AND Status = 'Active' ORDER BY CASE WHEN SalonId = @sid THEN 0 ELSE 1 END, ServiceId";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                cmd.Parameters.AddWithValue("@sid", salonId);
+                con.Open();
+                new SqlDataAdapter(cmd).Fill(dt);
+            }
+            foreach (DataRow row in dt.Rows)
+            {
+                list.Add(new SalonServiceItem
+                {
+                    Name = row["ServiceName"].ToString(),
+                    Duration = row["Duration"] != DBNull.Value ? row["Duration"].ToString() : "30 Min",
+                    Price = "\u20B9" + Convert.ToDecimal(row["Price"]).ToString("0")
+                });
+            }
+            return list;
+        }
+
         public static List<Service> GetCatalogServicesList()
         {
             var list = new List<Service>();
@@ -1304,6 +1328,38 @@ END
                     Name = row["CustomerName"].ToString(),
                     Comment = row["Comment"].ToString(),
                     AvatarUrl = "~/Images/DefaultScreen/reviewer1.png"
+                });
+            }
+            return list;
+        }
+
+        public static List<ReviewRecord> GetApprovedReviewsBySalon(int salonId)
+        {
+            var list = new List<ReviewRecord>();
+            DataTable dt = new DataTable();
+            string query = "SELECT ReviewId, UserId, SalonId, CustomerName, SalonName, Rating, Comment, ReviewDate, Status FROM Reviews WHERE Status = 'Approved' AND SalonId = @sid ORDER BY ReviewDate DESC";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                cmd.Parameters.AddWithValue("@sid", salonId);
+                con.Open();
+                new SqlDataAdapter(cmd).Fill(dt);
+            }
+            foreach (DataRow row in dt.Rows)
+            {
+                DateTime dtReview = Convert.ToDateTime(row["ReviewDate"]);
+                list.Add(new ReviewRecord
+                {
+                    ReviewId = Convert.ToInt32(row["ReviewId"]),
+                    UserId = row["UserId"] != DBNull.Value ? Convert.ToInt32(row["UserId"]) : 0,
+                    SalonId = row["SalonId"] != DBNull.Value ? Convert.ToInt32(row["SalonId"]) : 0,
+                    CustomerName = row["CustomerName"].ToString(),
+                    SalonName = row["SalonName"] != DBNull.Value ? row["SalonName"].ToString() : "",
+                    Rating = Convert.ToInt32(row["Rating"]),
+                    Comment = row["Comment"].ToString(),
+                    ReviewDate = dtReview,
+                    ReviewDateStr = dtReview.ToString("dd MMM-yyyy"),
+                    Status = "Approved"
                 });
             }
             return list;

@@ -114,7 +114,11 @@
                 <asp:Repeater ID="rptSalonServices" runat="server">
                     <ItemTemplate>
                         <asp:Panel runat="server" CssClass="salon-service-row">
-                            <asp:Label runat="server" Text='<%# Eval("Name") %>' CssClass="salon-service-name" />
+                            <asp:Panel runat="server" CssClass="salon-service-left">
+                                <asp:Label runat="server" Text='<%# Eval("Name") %>' CssClass="salon-service-name" />
+                                <asp:Label runat="server" Text='<%# Eval("Duration") %>' CssClass="salon-service-duration" />
+                            </asp:Panel>
+                            <asp:Label runat="server" Text='<%# Eval("Price") %>' CssClass="salon-service-price" />
                         </asp:Panel>
                     </ItemTemplate>
                 </asp:Repeater>
@@ -122,14 +126,21 @@
 
             <!-- ---------------- REVIEWS TAB CONTENT ---------------- -->
             <asp:Panel ID="pnlReviewsTab" runat="server" CssClass="salon-tab-content" Visible="false">
+                <asp:Panel runat="server" CssClass="salon-reviews-topbar">
+                    <asp:LinkButton ID="lnkWriteReview" runat="server" Text="+ Write a Review" CssClass="btn-write-review" OnClick="lnkWriteReview_Click" />
+                </asp:Panel>
                 <asp:Repeater ID="rptSalonReviews" runat="server">
                     <ItemTemplate>
                         <asp:Panel runat="server" CssClass="salon-review-row">
-                            <asp:Label runat="server" Text='<%# Eval("Name") %>' CssClass="salon-review-name" />
+                            <asp:Panel runat="server" CssClass="salon-review-header">
+                                <asp:Label runat="server" Text='<%# Eval("CustomerName") %>' CssClass="salon-review-name" />
+                                <asp:Label runat="server" Text='<%# "\u2605 " + Eval("ScoreDisplay") %>' CssClass="salon-review-rating" />
+                            </asp:Panel>
                             <asp:Label runat="server" Text='<%# Eval("Comment") %>' CssClass="salon-review-comment" />
                         </asp:Panel>
                     </ItemTemplate>
                 </asp:Repeater>
+                <asp:Label ID="lblNoReviews" runat="server" Text="No reviews yet for this salon. Be the first to review!" Visible="false" CssClass="salon-review-comment" />
             </asp:Panel>
 
         </asp:Panel>

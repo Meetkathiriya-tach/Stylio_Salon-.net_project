@@ -170,8 +170,8 @@ END
                             cmd.ExecuteNonQuery();
                         }
                     }
-                    EnsureDefaultAdmin();
                     _schemaInitialized = true;
+                    EnsureDefaultAdmin();
                 }
                 catch
                 {
